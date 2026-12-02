@@ -1,27 +1,39 @@
 import React, { useRef } from 'react';
-import { View, Text, Pressable, Animated } from 'react-native';
+import { View, Text, Pressable, Animated, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { Feather } from '@expo/vector-icons';
+import { SymbolView } from 'expo-symbols';
+import type { SFSymbol } from 'sf-symbols-typescript';
 import { type BottomTabBarProps, type BottomTabViewRoute } from 'expo-router/build/layouts/Tabs';
 import { colors, typography } from '../theme';
 import { styles } from './TabBar.styles';
 
-const TAB_ROUTES = [
-  { name: 'index', label: 'Home', icon: 'home' as const },
-  { name: 'history', label: 'History', icon: 'clock' as const },
-  { name: 'budgets', label: 'Budgets', icon: 'pie-chart' as const },
-  { name: 'settings', label: 'Settings', icon: 'settings' as const },
+const TAB_ROUTES: Array<{
+  name: string;
+  label: string;
+  icon: React.ComponentProps<typeof Feather>['name'];
+  sfSymbol: SFSymbol;
+  sfSymbolActive: SFSymbol;
+}> = [
+  { name: 'index', label: 'Home', icon: 'home', sfSymbol: 'house', sfSymbolActive: 'house.fill' },
+  { name: 'history', label: 'History', icon: 'clock', sfSymbol: 'clock', sfSymbolActive: 'clock.fill' },
+  { name: 'budgets', label: 'Budgets', icon: 'pie-chart', sfSymbol: 'chart.pie', sfSymbolActive: 'chart.pie.fill' },
+  { name: 'settings', label: 'Settings', icon: 'settings', sfSymbol: 'gearshape', sfSymbolActive: 'gearshape.fill' },
 ];
 
 function TabItem({
   label,
   icon,
+  sfSymbol,
+  sfSymbolActive,
   isActive,
   onPress,
 }: {
   label: string;
   icon: React.ComponentProps<typeof Feather>['name'];
+  sfSymbol: SFSymbol;
+  sfSymbolActive: SFSymbol;
   isActive: boolean;
   onPress: () => void;
 }) {
@@ -47,7 +59,17 @@ function TabItem({
       accessibilityState={{ selected: isActive }}
     >
       <Animated.View style={{ transform: [{ scale }] }}>
-        <Feather name={icon} size={24} color={iconColor} />
+        {Platform.OS === 'ios' ? (
+          <SymbolView
+            key={isActive ? `${sfSymbolActive}-active` : sfSymbol}
+            name={isActive ? sfSymbolActive : sfSymbol}
+            tintColor={iconColor}
+            size={24}
+            animationSpec={isActive ? { effect: { type: 'bounce' } } : undefined}
+          />
+        ) : (
+          <Feather name={icon} size={24} color={iconColor} />
+        )}
       </Animated.View>
       <Text
         style={[typography.tabLabel, isActive ? styles.tabLabelActive : styles.tabLabel]}
@@ -79,6 +101,8 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           key={tab.name}
           label={tab.label}
           icon={tab.icon}
+          sfSymbol={tab.sfSymbol}
+          sfSymbolActive={tab.sfSymbolActive}
           isActive={isRouteActive(tab.name)}
           onPress={() => handleTabPress(tab.name)}
         />
