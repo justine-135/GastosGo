@@ -8,12 +8,12 @@ import { TabBar } from '../../src/components/TabBar';
 import { colors } from '../../src/theme';
 
 function HeaderPlusButton() {
-  const [pressed, setPressed] = useState(false);
+  const [animTick, setAnimTick] = useState(false);
 
   return (
     <Pressable
       onPress={() => {
-        setPressed(prevPressed => !prevPressed);
+        setAnimTick(t => !t);
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         router.push('/add-expense');
       }}
@@ -21,7 +21,7 @@ function HeaderPlusButton() {
     >
       {Platform.OS === 'ios' ? (
         <SymbolView
-          key={String(pressed)}
+          key={String(animTick)}
           name="plus"
           tintColor={colors.brand}
           size={24}

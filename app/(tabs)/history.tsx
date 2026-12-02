@@ -88,6 +88,13 @@ export default function HistoryScreen() {
           const isLast = index === section.data.length - 1;
           const category = expense.category_id ? categoriesById[expense.category_id] : null;
 
+          const rowStyle = ({ pressed }: { pressed: boolean }) => [
+            styles.row,
+            isFirst && styles.rowFirst,
+            isLast && styles.rowLast,
+            pressed && styles.rowPressed,
+          ];
+
           const rowContent = (
             <>
               <View
@@ -124,29 +131,14 @@ export default function HistoryScreen() {
                       />
                     </ContextMenu.Items>
                     <ContextMenu.Trigger>
-                      <Pressable
-                        style={({ pressed }) => [
-                          styles.row,
-                          isFirst && styles.rowFirst,
-                          isLast && styles.rowLast,
-                          pressed && styles.rowPressed,
-                        ]}
-                      >
+                      <Pressable style={rowStyle}>
                         {rowContent}
                       </Pressable>
                     </ContextMenu.Trigger>
                   </ContextMenu>
                 </Host>
               ) : (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.row,
-                    isFirst && styles.rowFirst,
-                    isLast && styles.rowLast,
-                    pressed && styles.rowPressed,
-                  ]}
-                  onPress={() => handleExpensePressAndroid(expense)}
-                >
+                <Pressable style={rowStyle} onPress={() => handleExpensePressAndroid(expense)}>
                   {rowContent}
                 </Pressable>
               )}
