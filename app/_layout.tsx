@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { ActionSheetProvider } from '@expo/react-native-action-sheet';
 import { Stack, router } from 'expo-router';
 import { useFonts } from 'expo-font';
 import {
@@ -95,7 +94,6 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ActionSheetProvider>
       <Stack screenOptions={{
         headerShown: true,
         headerBlurEffect: 'systemMaterial',
@@ -122,7 +120,6 @@ export default function RootLayout() {
           onConfirm={() => setCyclePromptData(null)}
         />
       )}
-      </ActionSheetProvider>
     </GestureHandlerRootView>
   );
 }
