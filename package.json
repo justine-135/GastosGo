@@ -20,6 +20,7 @@
     "expo-router": "~58.0.32",
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
+    "expo-symbols": "~58.0.5",
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "~3.3.0",
@@ -56,11 +57,16 @@
         "displayName": "unit",
         "preset": "ts-jest",
         "testEnvironment": "node",
-        "roots": ["<rootDir>"],
+        "roots": [
+          "<rootDir>"
+        ],
         "testMatch": [
           "<rootDir>/__tests__/**/*.test.ts"
         ],
-        "testPathIgnorePatterns": ["/node_modules/", "/.claude/"],
+        "testPathIgnorePatterns": [
+          "/node_modules/",
+          "/.claude/"
+        ],
         "moduleFileExtensions": [
           "ts",
           "tsx",
@@ -71,11 +77,16 @@
       {
         "displayName": "component",
         "preset": "jest-expo",
-        "roots": ["<rootDir>"],
+        "roots": [
+          "<rootDir>"
+        ],
         "testMatch": [
           "<rootDir>/__tests__/**/*.test.tsx"
         ],
-        "testPathIgnorePatterns": ["/node_modules/", "/.claude/"],
+        "testPathIgnorePatterns": [
+          "/node_modules/",
+          "/.claude/"
+        ],
         "transformIgnorePatterns": [
           "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg)"
         ]
