@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import SegmentedControl from '@react-native-segmented-control/segmented-control';
+import SegmentedControl from '@expo/ui/community/segmented-control';
 import * as Haptics from 'expo-haptics';
 import { getDb } from '../../src/db';
 import { loadSettings, saveSettings, IncomeMode } from '../../src/db/settings';
