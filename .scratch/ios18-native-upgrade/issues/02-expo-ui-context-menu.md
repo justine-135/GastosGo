@@ -4,11 +4,11 @@
 
 **Blocked by:** 01 — `@expo/ui` must be installed first
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] All `showActionSheetWithOptions` call sites surveyed; each is reclassified as long-press (ContextMenu) or tap-dropdown (Menu)
-- [ ] Each call site replaced with the appropriate `@expo/ui/swift-ui` component; destructive items use `role="destructive"`
-- [ ] `ActionSheetProvider` wrapper removed from the root layout
-- [ ] `@expo/react-native-action-sheet` removed from `package.json` if no callers remain
-- [ ] Menus open correctly in History and any other screen that had action sheets on iOS
-- [ ] Android still shows a usable interaction (Alert fallback or universal variant) for any destructive confirmation
+- [x] All `showActionSheetWithOptions` call sites surveyed; each is reclassified as long-press (ContextMenu) or tap-dropdown (Menu)
+- [x] Each call site replaced with the appropriate `@expo/ui/swift-ui` component; destructive items use `role="destructive"`
+- [x] `ActionSheetProvider` wrapper removed from the root layout
+- [x] `@expo/react-native-action-sheet` removed from `package.json` if no callers remain
+- [x] Menus open correctly in History and any other screen that had action sheets on iOS
+- [x] Android still shows a usable interaction (Alert fallback or universal variant) for any destructive confirmation
