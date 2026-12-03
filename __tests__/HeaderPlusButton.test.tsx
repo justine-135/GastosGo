@@ -32,15 +32,16 @@ jest.mock('../src/components/TabBar', () => ({
   TabBar: () => null,
 }));
 
-jest.mock('@expo/ui/swift-ui', () => ({
-  TabView: Object.assign(
+jest.mock('expo-router/native-tabs', () => ({
+  NativeTabs: Object.assign(
     () => null,
-    { Tab: () => null },
+    {
+      Trigger: Object.assign(() => null, {
+        Label: () => null,
+        Icon: () => null,
+      }),
+    },
   ),
-}));
-
-jest.mock('@expo/ui/swift-ui/modifiers', () => ({
-  tabViewStyle: () => ({}),
 }));
 
 import { Platform } from 'react-native';
