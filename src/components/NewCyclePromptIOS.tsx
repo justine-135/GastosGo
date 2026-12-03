@@ -1,17 +1,17 @@
-import { BottomSheet, Button, Form, Host, LabeledContent, Section, TextField, useNativeState } from '@expo/ui/swift-ui';
+﻿import { BottomSheet, Button, Form, Host, LabeledContent, Section, TextField, useNativeState } from '@expo/ui/swift-ui';
 import { buttonStyle, disabled, tint } from '@expo/ui/swift-ui/modifiers';
 import { IncomeMode } from '../db/settings';
 import { colors } from '../theme/colors';
 
 interface Props {
   salary: string;
-  setSalary: (v: string) => void;
+  setSalary: (newValue: string) => void;
   freelance: string;
-  setFreelance: (v: string) => void;
+  setFreelance: (newValue: string) => void;
   expectedSavings: string;
-  setExpectedSavings: (v: string) => void;
+  setExpectedSavings: (newValue: string) => void;
   savingsTarget: string;
-  setSavingsTarget: (v: string) => void;
+  setSavingsTarget: (newValue: string) => void;
   incomeMode: IncomeMode;
   isTarget: boolean;
   canConfirm: boolean;

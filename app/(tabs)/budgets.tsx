@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { Platform, PlatformColor, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Platform, PlatformColor, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { Host, Form, Section, Button, ProgressView } from '@expo/ui/swift-ui';
 import { tint, foregroundStyle, font } from '@expo/ui/swift-ui/modifiers';
@@ -11,6 +11,22 @@ import { spendingCap, budgetedSpent, CategoryBudgetStatus } from '../../src/util
 import { fmtPeso } from '../../src/utils/fmtPeso';
 import { colors } from '../../src/theme/colors';
 import { styles } from '../../src/screens/tabs/budgets.styles';
+
+function ProgressBar({ pct, color, trackStyle, fillStyle }: { pct: number; color: string; trackStyle: ViewStyle; fillStyle: ViewStyle }) {
+  const widthAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(widthAnim, { toValue: pct * 100, duration: 500, useNativeDriver: false }).start();
+  }, [pct, widthAnim]);
+
+  return (
+    <View style={trackStyle}>
+      <Animated.View
+        style={[fillStyle, { width: widthAnim.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), backgroundColor: color }]}
+      />
+    </View>
+  );
+}
 
 function progressColor(ratio: number): string {
   if (ratio > 0.85) return colors.red;
@@ -57,6 +73,7 @@ export default function BudgetsScreen() {
         <Text style={styles.monthLabel}>{currentMonthLabel()}</Text>
 
         <View style={styles.summaryCard}>
+          <View style={styles.summaryRing} />
           <View style={styles.summaryColumns}>
             <View>
               <Text style={styles.summaryColLabel}>Total Cap</Text>
@@ -69,6 +86,7 @@ export default function BudgetsScreen() {
               </Text>
             </View>
           </View>
+          <ProgressBar pct={summaryRatio} color={progressColor(summaryRatio)} trackStyle={styles.summaryProgressTrack} fillStyle={styles.summaryProgressFill} />
         </View>
 
         <TouchableOpacity style={styles.cycleRow} onPress={() => router.push('/settings/budget-cycle')}>
@@ -84,7 +102,11 @@ export default function BudgetsScreen() {
           <View style={styles.rowsCard}>
             {categories.map((category, index) => {
               const status = statusById[category.id];
+              const hasLimit = category.monthly_budget > 0;
               const spent = status?.spent ?? 0;
+              const fillRatio = hasLimit ? Math.min(spent / category.monthly_budget, 1) : 0;
+              const usedPct = hasLimit ? Math.round(fillRatio * 100) : 0;
+
               return (
                 <View key={category.id}>
                   {index > 0 && <View style={styles.rowSeparator} />}
@@ -97,13 +119,17 @@ export default function BudgetsScreen() {
                       <Text style={styles.iconEmoji}>{category.icon}</Text>
                     </View>
                     <View style={styles.rowMain}>
-                      <Text style={styles.categoryName}>{category.name}</Text>
+                      <View style={styles.rowTopLine}>
+                        <Text style={styles.categoryName}>{category.name}</Text>
+                        {hasLimit && <Text style={styles.usedPercent}>{usedPct}% used</Text>}
+                      </View>
+                      {hasLimit && (
+                        <ProgressBar pct={fillRatio} color={progressColor(fillRatio)} trackStyle={styles.rowProgressTrack} fillStyle={styles.rowProgressFill} />
+                      )}
                     </View>
                     <View style={styles.rowRight}>
                       <Text style={styles.spentAmount}>{fmtPeso(spent)}</Text>
-                      {category.monthly_budget > 0 && (
-                        <Text style={styles.ofAmount}>of {fmtPeso(category.monthly_budget)}</Text>
-                      )}
+                      {hasLimit && <Text style={styles.ofAmount}>of {fmtPeso(category.monthly_budget)}</Text>}
                     </View>
                   </TouchableOpacity>
                 </View>
