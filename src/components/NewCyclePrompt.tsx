@@ -4,6 +4,7 @@ import { getDb } from '../db';
 import { saveSettings, IncomeMode } from '../db/settings';
 import { insertCycleSnapshot, InsertCycleSnapshotInput } from '../db/cycleSnapshots';
 import { styles } from './NewCyclePrompt.styles';
+import { colors } from '../theme/colors';
 
 interface DefaultValues {
   incomeMode: IncomeMode;
@@ -55,9 +56,31 @@ export default function NewCyclePrompt({ cycleStartDate, defaultValues, onConfir
     onConfirm();
   }
 
+  if (Platform.OS === 'ios') {
+    const NewCyclePromptIOS = require('./NewCyclePromptIOS').default;
+    return (
+      <NewCyclePromptIOS
+        salary={salary}
+        setSalary={setSalary}
+        freelance={freelance}
+        setFreelance={setFreelance}
+        expectedSavings={expectedSavings}
+        setExpectedSavings={setExpectedSavings}
+        savingsTarget={savingsTarget}
+        setSavingsTarget={setSavingsTarget}
+        incomeMode={incomeMode}
+        isTarget={isTarget}
+        canConfirm={canConfirm}
+        valuesChanged={valuesChanged}
+        onConfirm={handleConfirm}
+        onDismiss={onConfirm}
+      />
+    );
+  }
+
   return (
     <Modal visible transparent animationType="fade">
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
+      <KeyboardAvoidingView behavior="height" style={styles.overlay}>
         <ScrollView contentContainerStyle={{ width: '100%' }} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
             <Text style={styles.title}>New cycle started</Text>
