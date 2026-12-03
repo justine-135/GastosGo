@@ -16,6 +16,7 @@ jest.mock('expo-haptics', () => ({
 
 jest.mock('@expo/ui/swift-ui', () => ({
   Host: ({ children }: { children: React.ReactNode }) => children,
+  NavigationStack: ({ children }: { children: React.ReactNode }) => children,
   List: ({ children }: { children: React.ReactNode }) => children,
   Section: ({ children }: { children: React.ReactNode; title?: string }) => children,
   SwipeActions: Object.assign(
@@ -31,10 +32,28 @@ jest.mock('@expo/ui/swift-ui', () => ({
       Trigger: ({ children }: { children: React.ReactNode }) => children,
     },
   ),
-  Button: ({ label, onPress }: { label: string; onPress: () => void }) => {
+  Button: ({ label, onPress }: { label?: string; systemImage?: string; onPress: () => void }) => {
     const { Text, Pressable } = require('react-native');
     return <Pressable onPress={onPress}><Text>{label}</Text></Pressable>;
   },
+  Toolbar: Object.assign(
+    ({ children }: { children: React.ReactNode }) => children,
+    {
+      Content: ({ children }: { children: React.ReactNode }) => children,
+    },
+  ),
+  ToolbarItem: ({ children }: { children: React.ReactNode }) => children,
+  VStack: ({ children }: { children: React.ReactNode }) => children,
+  Text: ({ children }: { children: React.ReactNode }) => {
+    const { Text: RNText } = require('react-native');
+    return <RNText>{children}</RNText>;
+  },
+}));
+
+jest.mock('@expo/ui/swift-ui/modifiers', () => ({
+  navigationTitle: () => ({}),
+  foregroundStyle: () => ({}),
+  font: () => ({}),
 }));
 
 jest.mock('../src/db', () => ({
