@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, PlatformColor, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { Host, Form, Section, Button, ProgressView, NavigationStack, Toolbar, ToolbarItem, HStack, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
@@ -220,7 +220,7 @@ export default function BudgetsScreen() {
           </Form>
           <Toolbar.Content>
             <ToolbarItem placement="topBarTrailing">
-              <Button systemImage="plus" onPress={() => router.push('/add-expense')} />
+              <Button systemImage="plus" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
             </ToolbarItem>
           </Toolbar.Content>
         </Toolbar>

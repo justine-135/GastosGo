@@ -3,7 +3,8 @@ import { Alert, Platform, PlatformColor, Pressable, SectionList, Text, View } fr
 import { useFocusEffect, router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Host, List, Section, SwipeActions, Button, ContextMenu, NavigationStack, Toolbar, ToolbarItem, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
-import { navigationTitle, foregroundStyle, font } from '@expo/ui/swift-ui/modifiers';
+import { navigationTitle, foregroundStyle, font, tint } from '@expo/ui/swift-ui/modifiers';
+import { colors } from '../../src/theme/colors';
 import { getDb } from '../../src/db';
 import { listExpenses, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
 import { listCategories, CategoryRow } from '../../src/db/categories';
@@ -40,7 +41,7 @@ export default function HistoryScreen() {
     const db = getDb();
     softDeleteExpense(db, expense.id);
     const rawSections = groupByDate(listExpenses(db));
-    setSections(rawSections.map((s) => ({ title: s.date, data: s.expenses })));
+    setSections(rawSections.map((section) => ({ title: section.date, data: section.expenses })));
   }
 
   function handleExpensePressAndroid(expense: ExpenseRow) {
@@ -124,7 +125,7 @@ export default function HistoryScreen() {
             </List>
             <Toolbar.Content>
               <ToolbarItem placement="topBarTrailing">
-                <Button systemImage="plus" onPress={() => router.push('/add-expense')} />
+                <Button systemImage="plus" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
               </ToolbarItem>
             </Toolbar.Content>
           </Toolbar>

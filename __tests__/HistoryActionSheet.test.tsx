@@ -54,6 +54,7 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => ({
   navigationTitle: () => ({}),
   foregroundStyle: () => ({}),
   font: () => ({}),
+  tint: () => ({}),
 }));
 
 jest.mock('../src/db', () => ({
