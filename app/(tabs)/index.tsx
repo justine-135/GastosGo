@@ -8,13 +8,17 @@ import {
   Form,
   Host,
   HStack,
+  NavigationStack,
   ProgressView,
   Section,
+  Spacer,
   SwipeActions,
   Text as SwiftText,
+  Toolbar,
+  ToolbarItem,
   VStack,
 } from '@expo/ui/swift-ui';
-import { font, foregroundStyle, frame, buttonStyle, tint } from '@expo/ui/swift-ui/modifiers';
+import { font, foregroundStyle, frame, buttonStyle, navigationTitle, tint } from '@expo/ui/swift-ui/modifiers';
 import { setOnExpenseSaved, notifyExpenseSaved } from '../../src/lib/expenseSavedBridge';
 import { getDb } from '../../src/db';
 import { listExpenses, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
@@ -341,174 +345,194 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
           <Button label="Cancel" role="cancel" onPress={() => setPendingDeleteId(null)} />
         </ConfirmationDialog.Actions>
       </ConfirmationDialog>
-      <Form>
-        <Section title="Savings Gap">
-          <VStack alignment="leading" spacing={4}>
-            <SwiftText modifiers={[foregroundStyle(statusColor), font({ size: 13, weight: 'semibold' })]}>
-              {isOnTrack ? '✓ On Track' : '⚠ At Risk'}
-            </SwiftText>
-            <SwiftText modifiers={[foregroundStyle(statusColor), font({ size: 40, weight: 'heavy' })]}>
-              {gap.gap < 0 ? '−' : ''}{fmtPeso(Math.abs(gap.gap))}
-            </SwiftText>
-            <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>
-              {isOnTrack
-                ? 'You are within your savings target this cycle.'
-                : 'Your spending exceeds your savings target.'}
-            </SwiftText>
-          </VStack>
-          <HStack>
-            <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>Income</SwiftText>
-            <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>
-              {fmtPeso(income)}
-            </SwiftText>
-          </HStack>
-          <HStack>
-            <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>Spent</SwiftText>
-            <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>
-              {fmtPeso(totalExpenses)}
-            </SwiftText>
-          </HStack>
-          <HStack>
-            <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>Expected Savings</SwiftText>
-            <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>
-              {fmtPeso(gap.expectedSavings)}
-            </SwiftText>
-          </HStack>
-        </Section>
+      <NavigationStack>
+        <Toolbar>
+          <Form modifiers={[navigationTitle('Home')]}>
+            <Section title="Savings Gap">
+              <VStack alignment="leading" spacing={4}>
+                <SwiftText modifiers={[foregroundStyle(statusColor), font({ size: 13, weight: 'semibold' })]}>
+                  {isOnTrack ? '✓ On Track' : '⚠ At Risk'}
+                </SwiftText>
+                <SwiftText modifiers={[foregroundStyle(statusColor), font({ size: 40, weight: 'heavy' })]}>
+                  {gap.gap < 0 ? '−' : ''}{fmtPeso(Math.abs(gap.gap))}
+                </SwiftText>
+                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>
+                  {isOnTrack
+                    ? 'You are within your savings target this cycle.'
+                    : 'Your spending exceeds your savings target.'}
+                </SwiftText>
+              </VStack>
+              <HStack>
+                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>Income</SwiftText>
+                <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>
+                  {fmtPeso(income)}
+                </SwiftText>
+              </HStack>
+              <HStack>
+                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>Spent</SwiftText>
+                <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>
+                  {fmtPeso(totalExpenses)}
+                </SwiftText>
+              </HStack>
+              <HStack>
+                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>Expected Savings</SwiftText>
+                <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>
+                  {fmtPeso(gap.expectedSavings)}
+                </SwiftText>
+              </HStack>
+            </Section>
 
-        {spendable !== null && (
-          <Section title="Spending Cap">
-            <HStack>
-              <VStack alignment="leading" spacing={2}>
+            {spendable !== null && (
+              <Section title="Spending Cap">
                 <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
                   Remaining this cycle
                 </SwiftText>
-                <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 22, weight: 'heavy' })]}>
-                  {fmtPeso(spendable)}
-                </SwiftText>
-                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
-                  of {fmtPeso(cap)} cap
-                </SwiftText>
-              </VStack>
-            </HStack>
-            <ProgressView value={capPct} modifiers={[tint(capBarColor)]} />
-            {budgetedCategories.map(category => {
-              const statusEntry = categoryStatuses.find(s => s.categoryId === category.id);
-              const spent = statusEntry?.spent ?? 0;
-              const remaining = category.monthly_budget - spent;
-              const catPct = category.monthly_budget > 0 ? Math.min(1, spent / category.monthly_budget) : 0;
-              const catFill = catPct >= 1 ? colors.red : catPct >= 0.75 ? colors.amber : colors.green;
-              return (
-                <VStack key={category.id} alignment="leading" spacing={4}>
-                  <HStack spacing={6}>
-                    <SwiftText modifiers={[font({ size: 15 })]}>{category.icon}</SwiftText>
-                    <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 13, weight: 'medium' })]}>{category.name}</SwiftText>
-                    <SwiftText modifiers={[foregroundStyle(remaining < 0 ? colors.red : PlatformColor('label') as any), font({ size: 13, weight: 'semibold' })]}>
-                      {fmtPeso(remaining)}
-                    </SwiftText>
-                  </HStack>
-                  <ProgressView value={catPct} modifiers={[tint(catFill), frame({ maxWidth: Infinity })]} />
-                </VStack>
-              );
-            })}
-          </Section>
-        )}
-
-        <Section title="Upcoming Bills">
-          <HStack>
-            <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13, weight: 'semibold' })]}>
-              Upcoming Bills
-            </SwiftText>
-            <Button
-              label="See All"
-              onPress={() => router.push('/recurring-rules')}
-              modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
-            />
-          </HStack>
-          {upcomingRules.length === 0 ? (
-            <VStack alignment="center" spacing={4}>
-              <SwiftText modifiers={[font({ size: 28 })]}>🔁</SwiftText>
-              <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'semibold' })]}>No upcoming bills</SwiftText>
-              <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>
-                Tap to manage recurring rules →
-              </SwiftText>
-            </VStack>
-          ) : (
-            upcomingRules.map(rule => {
-              const category = rule.category_id ? categoriesById[rule.category_id] : undefined;
-              const due = dueLabel(rule.next_due_date);
-              const missedCount = computeMissedCount(rule.next_due_date, today, rule.recurrence_day, rule.frequency);
-              return (
-                <HStack key={rule.id} alignment="center" spacing={8}>
-                  <SwiftText modifiers={[font({ size: 20 })]}>{category?.icon ?? '📦'}</SwiftText>
-                  <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity })]}>
-                    <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'medium' })]}>{rule.name}</SwiftText>
-                    <HStack spacing={6}>
-                      <SwiftText modifiers={[foregroundStyle(due.color), font({ size: 12, weight: 'medium' })]}>{due.text}</SwiftText>
-                      {missedCount > 0 && (
-                        <SwiftText modifiers={[foregroundStyle(colors.red), font({ size: 10, weight: 'bold' })]}>
-                          {missedCount} missed
+                <HStack alignment="firstTextBaseline" spacing={4}>
+                  <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 22, weight: 'heavy' })]}>
+                    {fmtPeso(spendable)}
+                  </SwiftText>
+                  <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
+                    of {fmtPeso(cap)} cap
+                  </SwiftText>
+                </HStack>
+                <ProgressView value={capPct} modifiers={[tint(capBarColor), frame({ maxWidth: Infinity })]} />
+                {budgetedCategories.map(category => {
+                  const statusEntry = categoryStatuses.find(s => s.categoryId === category.id);
+                  const spent = statusEntry?.spent ?? 0;
+                  const remaining = category.monthly_budget - spent;
+                  const catPct = category.monthly_budget > 0 ? Math.min(1, spent / category.monthly_budget) : 0;
+                  const catFill = catPct >= 1 ? colors.red : catPct >= 0.75 ? colors.amber : colors.green;
+                  return (
+                    <VStack key={category.id} alignment="leading" spacing={4}>
+                      <HStack alignment="center" spacing={6}>
+                        <SwiftText modifiers={[font({ size: 15 })]}>{category.icon}</SwiftText>
+                        <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 13, weight: 'medium' }), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{category.name}</SwiftText>
+                        <SwiftText modifiers={[foregroundStyle(remaining < 0 ? colors.red : PlatformColor('label') as any), font({ size: 13, weight: 'semibold' })]}>
+                          {fmtPeso(remaining)}
                         </SwiftText>
-                      )}
+                      </HStack>
+                      <ProgressView value={catPct} modifiers={[tint(catFill), frame({ maxWidth: Infinity })]} />
+                    </VStack>
+                  );
+                })}
+              </Section>
+            )}
+
+            <Section title="Upcoming Bills">
+              <HStack alignment="center">
+                <Spacer />
+                <Button
+                  label="See All"
+                  onPress={() => router.push('/recurring-rules')}
+                  modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
+                />
+              </HStack>
+              {upcomingRules.length === 0 ? (
+                <VStack alignment="center" spacing={4}>
+                  <SwiftText modifiers={[font({ size: 28 })]}>🔁</SwiftText>
+                  <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'semibold' })]}>No upcoming bills</SwiftText>
+                  <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>
+                    Tap to manage recurring rules →
+                  </SwiftText>
+                </VStack>
+              ) : (
+                upcomingRules.map(rule => {
+                  const category = rule.category_id ? categoriesById[rule.category_id] : undefined;
+                  const due = dueLabel(rule.next_due_date);
+                  const missedCount = computeMissedCount(rule.next_due_date, today, rule.recurrence_day, rule.frequency);
+                  return (
+                    <HStack key={rule.id} alignment="center" spacing={8}>
+                      <SwiftText modifiers={[font({ size: 20 })]}>{category?.icon ?? '📦'}</SwiftText>
+                      <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity })]}>
+                        <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'medium' })]}>{rule.name}</SwiftText>
+                        <HStack spacing={6}>
+                          <SwiftText modifiers={[foregroundStyle(due.color), font({ size: 12, weight: 'medium' })]}>{due.text}</SwiftText>
+                          {missedCount > 0 && (
+                            <SwiftText modifiers={[foregroundStyle(colors.red), font({ size: 10, weight: 'bold' })]}>
+                              {missedCount} missed
+                            </SwiftText>
+                          )}
+                        </HStack>
+                      </VStack>
+                      <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>{fmtPeso(rule.amount)}</SwiftText>
+                      <Button
+                        label="Pay"
+                        onPress={() => onMarkAsPaid(rule.id)}
+                        modifiers={[buttonStyle('bordered'), tint(colors.brand)]}
+                      />
+                      <Button
+                        label="Skip"
+                        onPress={() => onSkip(rule.id)}
+                        modifiers={[buttonStyle('bordered')]}
+                      />
                     </HStack>
-                  </VStack>
-                  <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>{fmtPeso(rule.amount)}</SwiftText>
+                  );
+                })
+              )}
+            </Section>
+
+            <Section title="Recent">
+              {recentExpenses.length > 0 && (
+                <HStack alignment="center">
+                  <Spacer />
                   <Button
-                    label="Pay"
-                    onPress={() => onMarkAsPaid(rule.id)}
-                    modifiers={[buttonStyle('bordered'), tint(colors.brand)]}
-                  />
-                  <Button
-                    label="Skip"
-                    onPress={() => onSkip(rule.id)}
-                    modifiers={[buttonStyle('bordered')]}
+                    label="See All"
+                    onPress={() => router.push('/history')}
+                    modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
                   />
                 </HStack>
-              );
-            })
-          )}
-        </Section>
-
-        <Section title="Recent">
-          {recentExpenses.length === 0 ? (
-            <VStack alignment="center" spacing={8}>
-              <SwiftText modifiers={[font({ size: 40 })]}>📋</SwiftText>
-              <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 18, weight: 'bold' })]}>No expenses yet</SwiftText>
-              <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 14 })]}>Tap + to log one.</SwiftText>
-            </VStack>
-          ) : (
-            recentExpenses.map(expense => {
-              const category = expense.category_id ? categoriesById[expense.category_id] : undefined;
-              return (
-                <SwipeActions key={expense.id}>
-                  <SwipeActions.Actions edge="trailing">
-                    <Button
-                      label="Delete"
-                      systemImage="trash"
-                      role="destructive"
-                      onPress={() => setPendingDeleteId(expense.id)}
-                    />
-                  </SwipeActions.Actions>
-                  <HStack spacing={12} modifiers={[frame({ maxWidth: Infinity })]}>
-                    <SwiftText modifiers={[font({ size: 20 })]}>{category?.icon ?? '📦'}</SwiftText>
-                    <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity })]}>
-                      <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'medium' })]}>
-                        {category?.name ?? 'Uncategorized'}
-                      </SwiftText>
-                      <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
-                        {fmtDate(expense.date, today)}
-                      </SwiftText>
-                    </VStack>
-                    <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'semibold' })]}>
-                      −{fmtPeso(expense.amount)}
-                    </SwiftText>
-                  </HStack>
-                </SwipeActions>
-              );
-            })
-          )}
-        </Section>
-      </Form>
+              )}
+              {recentExpenses.length === 0 ? (
+                <VStack alignment="center" spacing={8}>
+                  <SwiftText modifiers={[font({ size: 40 })]}>📋</SwiftText>
+                  <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 18, weight: 'bold' })]}>No expenses yet</SwiftText>
+                  <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 14 })]}>Tap + to log one</SwiftText>
+                </VStack>
+              ) : (
+                recentExpenses.map(expense => {
+                  const category = expense.category_id ? categoriesById[expense.category_id] : undefined;
+                  return (
+                    <SwipeActions key={expense.id}>
+                      <SwipeActions.Actions edge="trailing">
+                        <Button
+                          label="Delete"
+                          systemImage="trash"
+                          role="destructive"
+                          onPress={() => setPendingDeleteId(expense.id)}
+                        />
+                      </SwipeActions.Actions>
+                      <HStack alignment="center" spacing={12} modifiers={[frame({ maxWidth: Infinity })]}>
+                        <SwiftText modifiers={[font({ size: 20 })]}>{category?.icon ?? '📦'}</SwiftText>
+                        <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity })]}>
+                          <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'medium' })]}>
+                            {category?.name ?? 'Uncategorized'}
+                          </SwiftText>
+                          <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
+                            {fmtDate(expense.date, today)}
+                          </SwiftText>
+                        </VStack>
+                        <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'semibold' })]}>
+                          −{fmtPeso(expense.amount)}
+                        </SwiftText>
+                      </HStack>
+                    </SwipeActions>
+                  );
+                })
+              )}
+            </Section>
+          </Form>
+          <Toolbar.Content>
+            <ToolbarItem placement="topBarTrailing">
+              <Button
+                systemImage="plus"
+                label="Add Expense"
+                onPress={() => router.push('/add-expense')}
+                modifiers={[tint(colors.brand)]}
+              />
+            </ToolbarItem>
+          </Toolbar.Content>
+        </Toolbar>
+      </NavigationStack>
     </Host>
   );
 }
