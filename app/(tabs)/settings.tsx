@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ const INCOME_MODE_LABELS: Record<IncomeMode, string> = {
 
 interface SettingsRow {
   icon: string;
+  sfSymbol: string;
   iconBg: string;
   iconColor: string;
   title: string;
@@ -60,6 +61,85 @@ function UpcomingRow({ icon, iconBg, title }: { icon: string; iconBg: string; ti
   );
 }
 
+function SettingsIOS({
+  incomeMode,
+  budgetCycleDay,
+}: {
+  incomeMode: IncomeMode;
+  budgetCycleDay: number;
+}) {
+  const {
+    Host,
+    Form,
+    Section,
+    Label,
+    LabeledContent,
+    Text: SwiftText,
+    Button,
+  } = require('@expo/ui/swift-ui');
+  const { foregroundStyle } = require('@expo/ui/swift-ui/modifiers');
+
+  return (
+    <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }}>
+      <Form>
+        <Section title="Income & Budget">
+          <LabeledContent label={
+            <Label title="Income Mode" systemImage="arrow.up.right.circle.fill" />
+          }>
+            <Button
+              label={INCOME_MODE_LABELS[incomeMode]}
+              onPress={() => router.push('/settings/income-mode' as any)}
+            />
+          </LabeledContent>
+          <LabeledContent label={
+            <Label title="Budget Cycle" systemImage="calendar" />
+          }>
+            <Button
+              label={`Day ${budgetCycleDay}`}
+              onPress={() => router.push('/settings/budget-cycle' as any)}
+            />
+          </LabeledContent>
+        </Section>
+
+        <Section title="Data">
+          <Button
+            label="Recurring Rules"
+            systemImage="repeat"
+            onPress={() => router.push('/recurring-rules' as any)}
+          />
+          <Button
+            label="Reset Current Cycle"
+            systemImage="arrow.clockwise"
+            onPress={() => router.push('/settings/reset-cycle' as any)}
+          />
+          <Button
+            label="Recently Deleted"
+            systemImage="trash.fill"
+            onPress={() => router.push('/settings/recently-deleted' as any)}
+          />
+        </Section>
+
+        <Section title="Upcoming">
+          <LabeledContent label={
+            <Label title="PIN & Biometric Lock" systemImage="lock.fill" />
+          }>
+            <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+              SOON
+            </SwiftText>
+          </LabeledContent>
+        </Section>
+
+        <Section>
+          <SwiftText>GastosGo</SwiftText>
+          <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+            Version 0.1.0
+          </SwiftText>
+        </Section>
+      </Form>
+    </Host>
+  );
+}
+
 export default function SettingsScreen() {
   const [incomeMode, setIncomeMode] = useState<IncomeMode>('salary');
   const [budgetCycleDay, setBudgetCycleDay] = useState(1);
@@ -75,6 +155,7 @@ export default function SettingsScreen() {
   const incomeBudgetRows: SettingsRow[] = [
     {
       icon: 'trending-up',
+      sfSymbol: 'arrow.up.right.circle.fill',
       iconBg: colors.brandBg,
       iconColor: colors.brand,
       title: 'Income Mode',
@@ -83,6 +164,7 @@ export default function SettingsScreen() {
     },
     {
       icon: 'calendar',
+      sfSymbol: 'calendar',
       iconBg: colors.amberBg,
       iconColor: colors.amber,
       title: 'Budget Cycle',
@@ -93,6 +175,7 @@ export default function SettingsScreen() {
 
   const recurringRow: SettingsRow = {
     icon: 'repeat',
+    sfSymbol: 'repeat',
     iconBg: colors.greenBg,
     iconColor: colors.green,
     title: 'Recurring Rules',
@@ -102,6 +185,7 @@ export default function SettingsScreen() {
 
   const resetCycleRow: SettingsRow = {
     icon: 'refresh-cw',
+    sfSymbol: 'arrow.clockwise',
     iconBg: colors.amberBg,
     iconColor: colors.amber,
     title: 'Reset Current Cycle',
@@ -111,12 +195,17 @@ export default function SettingsScreen() {
 
   const dataRow: SettingsRow = {
     icon: 'trash-2',
+    sfSymbol: 'trash.fill',
     iconBg: colors.redBg,
     iconColor: colors.red,
     title: 'Recently Deleted',
     subtitle: '',
     route: '/settings/recently-deleted',
   };
+
+  if (Platform.OS === 'ios') {
+    return <SettingsIOS incomeMode={incomeMode} budgetCycleDay={budgetCycleDay} />;
+  }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
