@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Switch } from '@expo/ui';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { getDb } from '../src/db';
@@ -74,8 +75,6 @@ export default function BudgetEditScreen() {
           <Switch
             value={carryoverEnabled}
             onValueChange={(value) => { Haptics.selectionAsync(); setCarryoverEnabled(value); }}
-            trackColor={{ false: colors.gray2, true: colors.green }}
-            thumbColor={colors.card}
           />
         </View>
       </ScrollView>

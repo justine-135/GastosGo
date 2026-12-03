@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { AppState, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ActionSheetProvider } from '@expo/react-native-action-sheet';
-import { Stack, router } from 'expo-router';
+import { Stack, ThemeProvider, router } from 'expo-router';
+import { DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import {
   Inter_400Regular,
@@ -11,7 +13,6 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
-import { AppState } from 'react-native';
 import { getDb } from '../src/db';
 import { hasCompletedOnboarding, loadSettings } from '../src/db/settings';
 import { getLatestCycleSnapshot, insertCycleSnapshot, CycleSnapshot } from '../src/db/cycleSnapshots';
@@ -34,6 +35,7 @@ interface CyclePromptData {
 }
 
 export default function RootLayout() {
+  const colorScheme = useColorScheme();
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -95,6 +97,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <ActionSheetProvider>
       <Stack screenOptions={{
         headerShown: true,
@@ -123,6 +126,7 @@ export default function RootLayout() {
         />
       )}
       </ActionSheetProvider>
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }

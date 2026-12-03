@@ -1,8 +1,10 @@
 import { useCallback, useState } from 'react';
-import { Pressable, SectionList, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { Alert, Platform, PlatformColor, Pressable, SectionList, Text, View } from 'react-native';
+import { useFocusEffect, router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useActionSheet } from '@expo/react-native-action-sheet';
+import { Host, List, Section, SwipeActions, Button, ContextMenu, NavigationStack, Toolbar, ToolbarItem, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
+import { navigationTitle, foregroundStyle, font, tint } from '@expo/ui/swift-ui/modifiers';
+import { colors } from '../../src/theme/colors';
 import { getDb } from '../../src/db';
 import { listExpenses, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
 import { listCategories, CategoryRow } from '../../src/db/categories';
@@ -14,7 +16,6 @@ import { styles } from '../../src/screens/tabs/history.styles';
 type SectionData = { title: string; data: ExpenseRow[] };
 
 export default function HistoryScreen() {
-  const { showActionSheetWithOptions } = useActionSheet();
   const [sections, setSections] = useState<SectionData[]>([]);
   const [categoriesById, setCategoriesById] = useState<Record<string, CategoryRow>>({});
 
@@ -35,23 +36,101 @@ export default function HistoryScreen() {
     }, []),
   );
 
-  function handleExpensePress(expense: ExpenseRow) {
-    const options = ['Edit', 'Delete', 'Cancel'];
-    const destructiveButtonIndex = 1;
-    const cancelButtonIndex = 2;
-    const title = `${expense.merchant ?? expense.payment_method} — ${fmtPeso(expense.amount)}`;
+  function handleExpenseDelete(expense: ExpenseRow) {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    const db = getDb();
+    softDeleteExpense(db, expense.id);
+    const rawSections = groupByDate(listExpenses(db));
+    setSections(rawSections.map((section) => ({ title: section.date, data: section.expenses })));
+  }
 
-    showActionSheetWithOptions(
-      { options, cancelButtonIndex, destructiveButtonIndex, title },
-      (selectedIndex?: number) => {
-        if (selectedIndex === 1) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          const db = getDb();
-          softDeleteExpense(db, expense.id);
-          const rawSections = groupByDate(listExpenses(db));
-          setSections(rawSections.map((s) => ({ title: s.date, data: s.expenses })));
-        }
-      },
+  function handleExpensePressAndroid(expense: ExpenseRow) {
+    const title = `${expense.merchant ?? expense.payment_method} — ${fmtPeso(expense.amount)}`;
+    Alert.alert(title, undefined, [
+      { text: 'Delete', style: 'destructive', onPress: () => handleExpenseDelete(expense) },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }
+
+  if (Platform.OS === 'ios') {
+    return (
+      <Host>
+        <NavigationStack>
+          <Toolbar>
+            <List modifiers={[navigationTitle('History')]}>
+              {sections.length === 0 ? (
+                <Section>
+                  <VStack alignment="center" spacing={8}>
+                    <SwiftText modifiers={[font({ size: 40 })]}>📋</SwiftText>
+                    <SwiftText modifiers={[foregroundStyle(PlatformColor('label') as any), font({ size: 18, weight: 'bold' })]}>No expenses yet</SwiftText>
+                    <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 14 })]}>Tap + to log one</SwiftText>
+                  </VStack>
+                </Section>
+              ) : (
+                sections.map((section) => {
+                  const dayTotal = section.data.reduce((sum, expense) => sum + expense.amount, 0);
+                  const sectionTitle = `${fmtDate(section.title, today).toUpperCase()}  ${fmtPeso(dayTotal)}`;
+                  return (
+                    <Section key={section.title} title={sectionTitle}>
+                      {section.data.map((expense) => {
+                        const category = expense.category_id ? categoriesById[expense.category_id] : null;
+                        return (
+                          <SwipeActions key={expense.id}>
+                            <SwipeActions.Actions edge="trailing">
+                              <Button
+                                label="Delete"
+                                systemImage="trash"
+                                role="destructive"
+                                onPress={() => handleExpenseDelete(expense)}
+                              />
+                            </SwipeActions.Actions>
+                            <ContextMenu>
+                              <ContextMenu.Items>
+                                <Button
+                                  label="Delete"
+                                  systemImage="trash"
+                                  role="destructive"
+                                  onPress={() => handleExpenseDelete(expense)}
+                                />
+                              </ContextMenu.Items>
+                              <ContextMenu.Trigger>
+                                <Pressable style={styles.row}>
+                                  <View
+                                    style={[
+                                      styles.categoryIcon,
+                                      { backgroundColor: category ? `${category.color}22` : '#6B728022' },
+                                    ]}
+                                  >
+                                    <Text style={styles.categoryEmoji}>{category?.icon ?? '📦'}</Text>
+                                  </View>
+                                  <View style={styles.rowMain}>
+                                    <Text style={styles.merchant} numberOfLines={1}>
+                                      {expense.merchant ?? expense.payment_method}
+                                    </Text>
+                                    <Text style={styles.meta} numberOfLines={1}>
+                                      {expense.payment_method} · {fmtDate(expense.date, today)}
+                                    </Text>
+                                  </View>
+                                  <Text style={styles.amount}>−{fmtPeso(expense.amount)}</Text>
+                                </Pressable>
+                              </ContextMenu.Trigger>
+                            </ContextMenu>
+                          </SwipeActions>
+                        );
+                      })}
+                    </Section>
+                  );
+                })
+              )}
+            </List>
+            <Toolbar.Content>
+              <ToolbarItem placement="topBarTrailing">
+                <Button systemImage="plus" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
+              </ToolbarItem>
+            </Toolbar.Content>
+          </Toolbar>
+        </NavigationStack>
+      </Host>
     );
   }
 
@@ -88,41 +167,31 @@ export default function HistoryScreen() {
             </View>
           );
         }}
-        renderItem={({ item: expense, index, section }) => {
-          const isFirst = index === 0;
-          const isLast = index === section.data.length - 1;
+        renderItem={({ item: expense }) => {
           const category = expense.category_id ? categoriesById[expense.category_id] : null;
-
           return (
-            <View style={[styles.cardWrapper, isFirst && styles.cardWrapperFirst]}>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.row,
-                  isFirst && styles.rowFirst,
-                  isLast && styles.rowLast,
-                  pressed && styles.rowPressed,
+            <Pressable
+              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+              onPress={() => handleExpensePressAndroid(expense)}
+            >
+              <View
+                style={[
+                  styles.categoryIcon,
+                  { backgroundColor: category ? `${category.color}22` : '#6B728022' },
                 ]}
-                onPress={() => handleExpensePress(expense)}
               >
-                <View
-                  style={[
-                    styles.categoryIcon,
-                    { backgroundColor: category ? `${category.color}22` : '#6B728022' },
-                  ]}
-                >
-                  <Text style={styles.categoryEmoji}>{category?.icon ?? '📦'}</Text>
-                </View>
-                <View style={styles.rowMain}>
-                  <Text style={styles.merchant} numberOfLines={1}>
-                    {expense.merchant ?? expense.payment_method}
-                  </Text>
-                  <Text style={styles.meta} numberOfLines={1}>
-                    {expense.payment_method} · {fmtDate(expense.date, today)}
-                  </Text>
-                </View>
-                <Text style={styles.amount}>−{fmtPeso(expense.amount)}</Text>
-              </Pressable>
-            </View>
+                <Text style={styles.categoryEmoji}>{category?.icon ?? '📦'}</Text>
+              </View>
+              <View style={styles.rowMain}>
+                <Text style={styles.merchant} numberOfLines={1}>
+                  {expense.merchant ?? expense.payment_method}
+                </Text>
+                <Text style={styles.meta} numberOfLines={1}>
+                  {expense.payment_method} · {fmtDate(expense.date, today)}
+                </Text>
+              </View>
+              <Text style={styles.amount}>−{fmtPeso(expense.amount)}</Text>
+            </Pressable>
           );
         }}
       />
