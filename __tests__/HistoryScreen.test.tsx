@@ -95,15 +95,15 @@ beforeEach(() => {
 });
 
 describe('HistoryScreen iOS — empty state', () => {
-  it('renders "No expenses yet" when there are no expenses', () => {
-    const { getByText } = render(<HistoryScreen />);
+  it('renders "No expenses yet" when there are no expenses', async () => {
+    const { getByText } = await render(<HistoryScreen />);
     expect(getByText('No expenses yet')).toBeTruthy();
   });
 });
 
 describe('HistoryScreen iOS — header plus button', () => {
-  it('pressing "+" navigates to /add-expense', () => {
-    const { getByTestId } = render(<HistoryScreen />);
+  it('pressing "+" navigates to /add-expense', async () => {
+    const { getByTestId } = await render(<HistoryScreen />);
     fireEvent.press(getByTestId('plus-btn'));
     expect(router.push).toHaveBeenCalledWith('/add-expense');
   });

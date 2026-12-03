@@ -32,6 +32,18 @@ jest.mock('../src/components/TabBar', () => ({
   TabBar: () => null,
 }));
 
+jest.mock('@expo/ui/swift-ui', () => ({
+  TabView: Object.assign(
+    () => null,
+    { Tab: () => null },
+  ),
+}));
+
+jest.mock('@expo/ui/swift-ui/modifiers', () => ({
+  tabViewStyle: () => ({}),
+}));
+
+import { Platform } from 'react-native';
 import TabsLayout from '../app/(tabs)/_layout';
 import * as Haptics from 'expo-haptics';
 
@@ -39,6 +51,7 @@ describe('HeaderPlusButton', () => {
   beforeEach(() => {
     mockPush.mockClear();
     (Haptics.impactAsync as jest.Mock).mockClear();
+    Object.defineProperty(Platform, 'OS', { get: () => 'android' });
   });
 
   it('renders a plus icon', async () => {

@@ -34,11 +34,13 @@ jest.mock('../src/db/settings', () => ({
   IncomeMode: {},
 }));
 
+import { Platform } from 'react-native';
 import SettingsScreen from '../app/(tabs)/settings';
 
 describe('SettingsScreen', () => {
   beforeEach(() => {
     mockPush.mockClear();
+    Object.defineProperty(Platform, 'OS', { get: () => 'android' });
   });
 
   it('renders all three section headers', async () => {
