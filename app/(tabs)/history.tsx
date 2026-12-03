@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Alert, Platform, Pressable, SectionList, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Host, ContextMenu, Button } from '@expo/ui/swift-ui';
+import { Host, List, Section, SwipeActions, Button, ContextMenu } from '@expo/ui/swift-ui';
 import { getDb } from '../../src/db';
 import { listExpenses, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
 import { listCategories, CategoryRow } from '../../src/db/categories';
@@ -50,6 +50,79 @@ export default function HistoryScreen() {
     ]);
   }
 
+  if (Platform.OS === 'ios') {
+    return (
+      <Host>
+        <List>
+          {sections.length === 0 ? (
+            <Section>
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyIcon}>📋</Text>
+                <Text style={styles.emptyTitle}>No expenses yet</Text>
+                <Text style={styles.emptySub}>Tap + to log one.</Text>
+              </View>
+            </Section>
+          ) : (
+            sections.map((section) => {
+              const dayTotal = section.data.reduce((sum, expense) => sum + expense.amount, 0);
+              const sectionTitle = `${fmtDate(section.title, today).toUpperCase()}  ${fmtPeso(dayTotal)}`;
+              return (
+                <Section key={section.title} title={sectionTitle}>
+                  {section.data.map((expense) => {
+                    const category = expense.category_id ? categoriesById[expense.category_id] : null;
+                    return (
+                      <SwipeActions key={expense.id}>
+                        <SwipeActions.Actions edge="trailing">
+                          <Button
+                            label="Delete"
+                            systemImage="trash"
+                            role="destructive"
+                            onPress={() => handleExpenseDelete(expense)}
+                          />
+                        </SwipeActions.Actions>
+                        <ContextMenu>
+                          <ContextMenu.Items>
+                            <Button
+                              label="Delete"
+                              systemImage="trash"
+                              role="destructive"
+                              onPress={() => handleExpenseDelete(expense)}
+                            />
+                          </ContextMenu.Items>
+                          <ContextMenu.Trigger>
+                            <Pressable style={styles.row}>
+                              <View
+                                style={[
+                                  styles.categoryIcon,
+                                  { backgroundColor: category ? `${category.color}22` : '#6B728022' },
+                                ]}
+                              >
+                                <Text style={styles.categoryEmoji}>{category?.icon ?? '📦'}</Text>
+                              </View>
+                              <View style={styles.rowMain}>
+                                <Text style={styles.merchant} numberOfLines={1}>
+                                  {expense.merchant ?? expense.payment_method}
+                                </Text>
+                                <Text style={styles.meta} numberOfLines={1}>
+                                  {expense.payment_method} · {fmtDate(expense.date, today)}
+                                </Text>
+                              </View>
+                              <Text style={styles.amount}>−{fmtPeso(expense.amount)}</Text>
+                            </Pressable>
+                          </ContextMenu.Trigger>
+                        </ContextMenu>
+                      </SwipeActions>
+                    );
+                  })}
+                </Section>
+              );
+            })
+          )}
+        </List>
+      </Host>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <SectionList
@@ -83,13 +156,13 @@ export default function HistoryScreen() {
             </View>
           );
         }}
-        renderItem={({ item: expense, index, section }) => {
-          const isFirst = index === 0;
-          const isLast = index === section.data.length - 1;
+        renderItem={({ item: expense }) => {
           const category = expense.category_id ? categoriesById[expense.category_id] : null;
-
-          const rowContent = (
-            <>
+          return (
+            <Pressable
+              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+              onPress={() => handleExpensePressAndroid(expense)}
+            >
               <View
                 style={[
                   styles.categoryIcon,
@@ -107,50 +180,7 @@ export default function HistoryScreen() {
                 </Text>
               </View>
               <Text style={styles.amount}>−{fmtPeso(expense.amount)}</Text>
-            </>
-          );
-
-          return (
-            <View style={[styles.cardWrapper, isFirst && styles.cardWrapperFirst]}>
-              {Platform.OS === 'ios' ? (
-                <Host matchContents>
-                  <ContextMenu>
-                    <ContextMenu.Items>
-                      <Button
-                        label="Delete"
-                        systemImage="trash"
-                        role="destructive"
-                        onPress={() => handleExpenseDelete(expense)}
-                      />
-                    </ContextMenu.Items>
-                    <ContextMenu.Trigger>
-                      <Pressable
-                        style={({ pressed }) => [
-                          styles.row,
-                          isFirst && styles.rowFirst,
-                          isLast && styles.rowLast,
-                          pressed && styles.rowPressed,
-                        ]}
-                      >
-                        {rowContent}
-                      </Pressable>
-                    </ContextMenu.Trigger>
-                  </ContextMenu>
-                </Host>
-              ) : (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.row,
-                    isFirst && styles.rowFirst,
-                    isLast && styles.rowLast,
-                    pressed && styles.rowPressed,
-                  ]}
-                  onPress={() => handleExpensePressAndroid(expense)}
-                >
-                  {rowContent}
-                </Pressable>
-              )}
-            </View>
+            </Pressable>
           );
         }}
       />

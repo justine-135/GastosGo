@@ -16,6 +16,14 @@ jest.mock('expo-haptics', () => ({
 
 jest.mock('@expo/ui/swift-ui', () => ({
   Host: ({ children }: { children: React.ReactNode }) => children,
+  List: ({ children }: { children: React.ReactNode }) => children,
+  Section: ({ children }: { children: React.ReactNode; title?: string }) => children,
+  SwipeActions: Object.assign(
+    ({ children }: { children: React.ReactNode }) => children,
+    {
+      Actions: ({ children }: { children: React.ReactNode }) => children,
+    },
+  ),
   ContextMenu: Object.assign(
     ({ children }: { children: React.ReactNode }) => children,
     {
@@ -112,15 +120,15 @@ describe('History expense interactions', () => {
     });
   });
 
-  describe('iOS — ContextMenu Delete button', () => {
+  describe('iOS — SwipeActions and ContextMenu Delete buttons', () => {
     beforeEach(() => {
       Object.defineProperty(Platform, 'OS', { get: () => 'ios' });
     });
 
-    it('calls softDeleteExpense when Delete button is pressed', async () => {
-      const { getByText } = await render(<HistoryScreen />);
+    it('calls softDeleteExpense when any Delete button is pressed', async () => {
+      const { getAllByText } = await render(<HistoryScreen />);
 
-      fireEvent.press(getByText('Delete'));
+      fireEvent.press(getAllByText('Delete')[0]);
 
       expect(Haptics.impactAsync).toHaveBeenCalledWith('medium');
       expect(softDeleteExpense).toHaveBeenCalledWith({}, 'exp-1');
