@@ -1,10 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Platform, ScrollView, Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
-import SegmentedControl from '@expo/ui/community/segmented-control';
-import * as Haptics from 'expo-haptics';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { getDb } from '../db';
 import { insertExpense } from '../db/expenses';
@@ -12,21 +8,163 @@ import { listCategories } from '../db/categories';
 import { fmtDate } from '../utils/fmtDate';
 import { todayStr } from '../utils/fmtPeso';
 import { colors } from '../theme/colors';
-import { styles } from '../screens/add-expense.styles';
 import { notifyExpenseSaved } from '../lib/expenseSavedBridge';
 
 const PAYMENT_METHODS = ['Cash', 'GCash', 'Card', 'Others'];
-const SLIDE_DURATION = 250;
-const SCREEN_WIDTH = Dimensions.get('window').width;
-
-type SheetView = 'form' | 'category-picker';
 
 export function AddExpenseSheet() {
+  if (Platform.OS === 'ios') {
+    return <AddExpenseSheetiOS />;
+  }
+  return <AddExpenseSheetAndroid />;
+}
+
+function AddExpenseSheetiOS() {
+  const {
+    Host,
+    Form,
+    Section,
+    TextField,
+    Picker,
+    DatePicker,
+    Button,
+    Text: SwiftText,
+    NavigationStack,
+    NavigationLink,
+    NavigationDestination,
+    useNativeState,
+  } = require('@expo/ui/swift-ui');
+  const {
+    buttonStyle,
+    tint,
+    disabled,
+    pickerStyle,
+    tag,
+    keyboardType,
+    autocorrectionDisabled,
+    navigationTitle,
+    navigationBarTitleDisplayMode,
+  } = require('@expo/ui/swift-ui/modifiers');
+
+  const router = useRouter();
+  const categories = useMemo(() => listCategories(getDb()), []);
+
+  const amountState = useNativeState('');
+  const notesState = useNativeState('');
+  const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [date, setDate] = useState(new Date());
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [categoryName, setCategoryName] = useState<string | null>(null);
+  const [navPath, setNavPath] = useState<string[]>([]);
+
+  const amount = Number(amountState.value);
+  const canSave = amount > 0 && categoryId !== null;
+
+  function save() {
+    if (!canSave) return;
+    insertExpense(getDb(), {
+      amount,
+      categoryId,
+      paymentMethod,
+      date: date.toISOString().slice(0, 10),
+      notes: notesState.value.trim() || undefined,
+    });
+    notifyExpenseSaved();
+    router.back();
+  }
+
+  return (
+    <Host style={{ flex: 1 }} seedColor={colors.brand}>
+      <NavigationStack path={navPath} onPathChange={setNavPath}>
+        <Form modifiers={[navigationTitle('Add Expense'), navigationBarTitleDisplayMode('inline')]}>
+          <Section>
+            <TextField
+              text={amountState}
+              placeholder="Amount"
+              modifiers={[keyboardType('decimal-pad'), autocorrectionDisabled()]}
+            />
+            <NavigationLink value="category-picker">
+              <SwiftText>{categoryName ?? 'Category'}</SwiftText>
+            </NavigationLink>
+          </Section>
+
+          <Section title="Payment Method">
+            <Picker
+              selection={paymentMethod}
+              onSelectionChange={setPaymentMethod}
+              modifiers={[pickerStyle('segmented')]}
+            >
+              {PAYMENT_METHODS.map((method) => (
+                <SwiftText key={method} modifiers={[tag(method)]}>{method}</SwiftText>
+              ))}
+            </Picker>
+          </Section>
+
+          <Section>
+            <DatePicker
+              title="Date"
+              selection={date}
+              onDateChange={setDate}
+              displayedComponents={['date']}
+            />
+          </Section>
+
+          <Section>
+            <TextField
+              text={notesState}
+              placeholder="Notes (optional)"
+              modifiers={[autocorrectionDisabled()]}
+            />
+          </Section>
+
+          <Section>
+            <Button
+              label="Save"
+              onPress={save}
+              modifiers={[
+                buttonStyle('borderedProminent'),
+                tint(colors.brand),
+                disabled(!canSave),
+              ]}
+            />
+          </Section>
+        </Form>
+
+        <NavigationDestination value="category-picker">
+          <Form modifiers={[navigationTitle('Category')]}>
+            <Section>
+              {categories.map((category) => (
+                <Button
+                  key={category.id}
+                  label={`${category.icon}  ${category.name}`}
+                  onPress={() => {
+                    setCategoryId(category.id);
+                    setCategoryName(`${category.icon}  ${category.name}`);
+                    setNavPath([]);
+                  }}
+                  modifiers={[buttonStyle('borderless')]}
+                />
+              ))}
+            </Section>
+          </Form>
+        </NavigationDestination>
+      </NavigationStack>
+    </Host>
+  );
+}
+
+function AddExpenseSheetAndroid() {
+  const SegmentedControl = require('@react-native-segmented-control/segmented-control').default;
+  const { Animated, Dimensions, Keyboard, TextInput } = require('react-native');
+  const { useRef } = require('react');
+  const DateTimePicker = require('@react-native-community/datetimepicker').default;
+  const { LinearGradient } = require('expo-linear-gradient');
+  const Haptics = require('expo-haptics');
+  const { styles } = require('../screens/add-expense.styles');
+
   const router = useRouter();
   const saveScale = useRef(new Animated.Value(1)).current;
-  const slideX = useRef(new Animated.Value(0)).current;
 
-  const [view, setView] = useState<SheetView>('form');
   const [amountText, setAmountText] = useState('');
   const [amountFocused, setAmountFocused] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -36,18 +174,22 @@ export function AddExpenseSheet() {
   const [showPicker, setShowPicker] = useState(false);
   const [notesFocused, setNotesFocused] = useState(false);
   const [notes, setNotes] = useState('');
+  const [view, setView] = useState<'form' | 'category-picker'>('form');
 
+  const SCREEN_WIDTH = Dimensions.get('window').width;
+  const slideX = useRef(new Animated.Value(0)).current;
   const categories = useMemo(() => listCategories(getDb()), []);
+
   const amount = Number(amountText);
   const canSave = amount > 0 && categoryId !== null;
 
   function openCategoryPicker() {
     setView('category-picker');
-    Animated.timing(slideX, { toValue: -SCREEN_WIDTH, duration: SLIDE_DURATION, useNativeDriver: true }).start();
+    Animated.timing(slideX, { toValue: -SCREEN_WIDTH, duration: 250, useNativeDriver: true }).start();
   }
 
   function closeToForm() {
-    Animated.timing(slideX, { toValue: 0, duration: SLIDE_DURATION, useNativeDriver: true }).start(() => {
+    Animated.timing(slideX, { toValue: 0, duration: 250, useNativeDriver: true }).start(() => {
       setView('form');
     });
   }
@@ -71,18 +213,6 @@ export function AddExpenseSheet() {
     router.back();
   }
 
-  const categoryPickerHeader = (
-    <>
-      <Pressable onPress={() => router.back()} hitSlop={8}>
-        <View style={styles.handle} />
-      </Pressable>
-
-      <View style={styles.categoryPickerHeader}>
-        <Text style={styles.categoryPickerHeaderTitle}>Category</Text>
-      </View>
-    </>
-  );
-
   return (
     <View style={styles.slideViewport}>
       <Animated.View style={[styles.slideTrack, { transform: [{ translateX: slideX }] }]}>
@@ -90,7 +220,6 @@ export function AddExpenseSheet() {
           <View style={styles.header}>
             <Text style={styles.title}>Add Expense</Text>
           </View>
-
           <Pressable style={styles.sheetContent} onPress={Keyboard.dismiss}>
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Amount</Text>
@@ -108,7 +237,6 @@ export function AddExpenseSheet() {
                 />
               </View>
             </View>
-
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Category</Text>
               <Pressable style={styles.inputWrap} onPress={openCategoryPicker}>
@@ -120,17 +248,15 @@ export function AddExpenseSheet() {
                 <Feather name="chevron-right" size={16} color={colors.gray} />
               </Pressable>
             </View>
-
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Payment Method</Text>
               <SegmentedControl
                 values={PAYMENT_METHODS}
                 selectedIndex={PAYMENT_METHODS.indexOf(paymentMethod)}
-                onChange={(event) => { Haptics.selectionAsync(); setPaymentMethod(PAYMENT_METHODS[event.nativeEvent.selectedSegmentIndex]); }}
+                onChange={(event: any) => { Haptics.selectionAsync(); setPaymentMethod(PAYMENT_METHODS[event.nativeEvent.selectedSegmentIndex]); }}
                 tintColor={colors.brand}
               />
             </View>
-
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Date</Text>
               <Pressable style={styles.inputWrap} onPress={() => setShowPicker(true)}>
@@ -140,14 +266,13 @@ export function AddExpenseSheet() {
                 <DateTimePicker
                   value={new Date(date)}
                   mode="date"
-                  onChange={(_event, selectedDate) => {
-                    setShowPicker(Platform.OS === 'ios');
+                  onChange={(_event: any, selectedDate?: Date) => {
+                    setShowPicker(false);
                     if (selectedDate) setDate(selectedDate.toISOString().slice(0, 10));
                   }}
                 />
               )}
             </View>
-
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Notes</Text>
               <View style={[styles.inputWrap, notesFocused && styles.inputWrapFocused, { paddingVertical: 12 }]}>
@@ -162,7 +287,6 @@ export function AddExpenseSheet() {
                 />
               </View>
             </View>
-
             <Animated.View style={{ transform: [{ scale: saveScale }] }}>
               <Pressable
                 style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
@@ -183,9 +307,13 @@ export function AddExpenseSheet() {
             </Animated.View>
           </Pressable>
         </View>
-
         <View style={[styles.slidePage, { width: SCREEN_WIDTH }]}>
-          {categoryPickerHeader}
+          <Pressable onPress={() => router.back()} hitSlop={8}>
+            <View style={styles.handle} />
+          </Pressable>
+          <View style={styles.categoryPickerHeader}>
+            <Text style={styles.categoryPickerHeaderTitle}>Category</Text>
+          </View>
           <ScrollView contentContainerStyle={styles.categoryPickerList}>
             {categories.map((category, index) => {
               const selected = category.id === categoryId;
