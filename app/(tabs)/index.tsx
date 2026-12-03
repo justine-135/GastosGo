@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform, PlatformColor, ScrollView, Text, View } from 'react-native';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Animated, Platform, PlatformColor, Pressable, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import {
@@ -10,6 +10,7 @@ import {
   HStack,
   ProgressView,
   Section,
+  SwipeActions,
   Text as SwiftText,
   VStack,
 } from '@expo/ui/swift-ui';
@@ -49,6 +50,41 @@ function deriveIncome(settings: AppSettings): number {
   return settings.savingsTarget;
 }
 
+function ProgressBar({ pct, color, trackStyle, fillStyle }: { pct: number; color: string; trackStyle: ViewStyle; fillStyle: ViewStyle }) {
+  const widthAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(widthAnim, { toValue: pct * 100, duration: 500, useNativeDriver: false }).start();
+  }, [pct, widthAnim]);
+
+  return (
+    <View style={trackStyle}>
+      <Animated.View
+        style={[fillStyle, { width: widthAnim.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), backgroundColor: color }]}
+      />
+    </View>
+  );
+}
+
+function useEnterAnimation(delay: number) {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(16)).current;
+  const scale = useRef(new Animated.Value(0.98)).current;
+  const ran = useRef(false);
+
+  useEffect(() => {
+    if (ran.current) return;
+    ran.current = true;
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 500, delay, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 500, delay, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1, duration: 500, delay, useNativeDriver: true }),
+    ]).start();
+  }, [delay, opacity, translateY, scale]);
+
+  return { opacity, transform: [{ translateY }, { scale }] };
+}
+
 function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: {
   homeData: HomeData;
   today: string;
@@ -66,6 +102,11 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
   const recentExpenses = expenses.slice(0, 5);
   const spentSoFar = cap - (spendable ?? 0);
   const capPct = cap > 0 ? Math.min(1, spentSoFar / cap) : 0;
+  const barFillColor = capPct >= 1 ? colors.red : capPct >= 0.75 ? colors.amber : colors.green;
+
+  const gapAnim = useEnterAnimation(60);
+  const capAnim = useEnterAnimation(120);
+  const billsAnim = useEnterAnimation(180);
 
   function dueLabel(nextDueDate: string): { text: string; color: string } {
     if (nextDueDate < today) return { text: 'Overdue', color: colors.red };
@@ -84,14 +125,15 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
       showsVerticalScrollIndicator={false}
     >
       <Text style={styles.largeTitle}>Home</Text>
-
-      <View style={styles.gapCard}>
+      <Animated.View style={[styles.gapCard, gapAnim]}>
         <View style={[styles.gapRing, { borderColor: ringColor }]} />
         <View style={[styles.gapDot, { backgroundColor: ringColor }]} />
+
         <Text style={styles.gapLabel}>SAVINGS GAP</Text>
         <Text style={[styles.gapAmount, { color: heroColor }]}>
           {gap.gap < 0 ? '−' : ''}{fmtPeso(Math.abs(gap.gap))}
         </Text>
+
         <View style={[styles.statusPill, { backgroundColor: isOnTrack ? colors.greenBg : colors.redBg }]}>
           <Text style={[styles.statusPillText, { color: isOnTrack ? colors.green : colors.red }]}>
             {isOnTrack ? '✓ On Track' : '⚠ At Risk'}
@@ -102,6 +144,7 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
             ? 'You are within your savings target this cycle.'
             : 'Your spending exceeds your savings target.'}
         </Text>
+
         <View style={styles.detailRows}>
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Income</Text>
@@ -116,11 +159,12 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
             <Text style={styles.detailValue}>{fmtPeso(gap.expectedSavings)}</Text>
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       {spendable !== null && (
-        <View style={styles.capCard}>
+        <Animated.View style={[styles.capCard, capAnim]}>
           <View style={styles.capArc} />
+
           <View style={styles.capHeader}>
             <View>
               <Text style={styles.capCardLabel}>SPENDING CAP</Text>
@@ -131,12 +175,9 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
               <Text style={styles.capOfLabel}>of {fmtPeso(cap)} cap</Text>
             </View>
           </View>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, {
-              width: `${Math.min(100, capPct * 100)}%` as any,
-              backgroundColor: capPct >= 1 ? colors.red : capPct >= 0.75 ? colors.amber : colors.green,
-            }]} />
-          </View>
+
+          <ProgressBar pct={capPct} color={barFillColor} trackStyle={styles.progressTrack} fillStyle={styles.progressFill} />
+
           {budgetedCategories.map((category, index) => {
             const statusEntry = categoryStatuses.find(s => s.categoryId === category.id);
             const spent = statusEntry?.spent ?? 0;
@@ -147,32 +188,29 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
               <View key={category.id} style={[styles.catRow, index === 0 && styles.catRowFirst]}>
                 <Text style={styles.catEmoji}>{category.icon}</Text>
                 <Text style={styles.catName}>{category.name}</Text>
-                <View style={styles.catBarTrack}>
-                  <View style={[styles.catBarFill, {
-                    width: `${Math.min(100, catPct * 100)}%` as any,
-                    backgroundColor: catFill,
-                  }]} />
-                </View>
+                <ProgressBar pct={catPct} color={catFill} trackStyle={styles.catBarTrack} fillStyle={styles.catBarFill} />
                 <Text style={[styles.catRemaining, remaining < 0 && { color: colors.red }]}>
                   {fmtPeso(remaining)}
                 </Text>
               </View>
             );
           })}
-        </View>
+        </Animated.View>
       )}
 
-      <View style={styles.billsCard}>
+      <Animated.View style={[styles.billsCard, billsAnim]}>
         <View style={styles.billsHeader}>
           <Text style={styles.billsHeaderTitle}>Upcoming Bills</Text>
-          <Text style={styles.billsSeeAll} onPress={() => router.push('/recurring-rules')}>See All</Text>
+          <Pressable onPress={() => router.push('/recurring-rules')}>
+            <Text style={styles.billsSeeAll}>See All</Text>
+          </Pressable>
         </View>
         {upcomingRules.length === 0 ? (
-          <View style={styles.billsEmpty}>
+          <Pressable style={styles.billsEmpty} onPress={() => router.push('/recurring-rules')}>
             <Text style={styles.billsEmptyEmoji}>🔁</Text>
             <Text style={styles.billsEmptyText}>No upcoming bills</Text>
             <Text style={styles.billsEmptyMeta}>Tap to manage recurring rules →</Text>
-          </View>
+          </Pressable>
         ) : (
           upcomingRules.map((rule, index) => {
             const category = rule.category_id ? categoriesById[rule.category_id] : undefined;
@@ -197,20 +235,21 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
                 </View>
                 <Text style={styles.billAmount}>{fmtPeso(rule.amount)}</Text>
                 <View style={styles.billActions}>
-                  <View style={styles.billPayButton}>
-                    <Text style={styles.billPayText} onPress={() => onMarkAsPaid(rule.id)}>Pay</Text>
-                  </View>
-                  <View style={styles.billSkipButton}>
-                    <Text style={styles.billSkipText} onPress={() => onSkip(rule.id)}>Skip</Text>
-                  </View>
+                  <Pressable style={styles.billPayButton} onPress={() => onMarkAsPaid(rule.id)}>
+                    <Text style={styles.billPayText}>Pay</Text>
+                  </Pressable>
+                  <Pressable style={styles.billSkipButton} onPress={() => onSkip(rule.id)}>
+                    <Text style={styles.billSkipText}>Skip</Text>
+                  </Pressable>
                 </View>
               </View>
             );
           })
         )}
-      </View>
+      </Animated.View>
 
       <Text style={styles.recentHeader}>Recent</Text>
+
       <View style={styles.recentCard}>
         {recentExpenses.length === 0 ? (
           <View style={styles.emptyState}>
@@ -223,19 +262,22 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
             const category = expense.category_id ? categoriesById[expense.category_id] : undefined;
             const iconBg = `${category?.color ?? '#8E8E93'}22`;
             return (
-              <View
+              <TouchableOpacity
                 key={expense.id}
-                style={[styles.expenseRow, index < recentExpenses.length - 1 && styles.expenseRowSep]}
+                onLongPress={() => onDelete(expense)}
+                activeOpacity={0.7}
               >
-                <View style={[styles.expenseIcon, { backgroundColor: iconBg }]}>
-                  <Text style={styles.expenseEmoji}>{category?.icon ?? '📦'}</Text>
+                <View style={[styles.expenseRow, index < recentExpenses.length - 1 && styles.expenseRowSep]}>
+                  <View style={[styles.expenseIcon, { backgroundColor: iconBg }]}>
+                    <Text style={styles.expenseEmoji}>{category?.icon ?? '📦'}</Text>
+                  </View>
+                  <View style={styles.expenseMain}>
+                    <Text style={styles.expenseName}>{category?.name ?? 'Uncategorized'}</Text>
+                    <Text style={styles.expenseMeta}>{fmtDate(expense.date, today)}</Text>
+                  </View>
+                  <Text style={styles.expenseAmount}>−{fmtPeso(expense.amount)}</Text>
                 </View>
-                <View style={styles.expenseMain}>
-                  <Text style={styles.expenseName}>{category?.name ?? 'Uncategorized'}</Text>
-                  <Text style={styles.expenseMeta}>{fmtDate(expense.date, today)}</Text>
-                </View>
-                <Text style={styles.expenseAmount}>−{fmtPeso(expense.amount)}</Text>
-              </View>
+              </TouchableOpacity>
             );
           })
         )}
@@ -254,6 +296,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
   onSkip: (ruleId: string) => void;
 }) {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const pendingExpense = homeData.expenses.find(e => e.id === pendingDeleteId) ?? null;
 
   const { gap, income, totalExpenses, spendable, cap, categories, expenses, categoriesById, upcomingRules } = homeData;
   const isOnTrack = gap.onTrack;
@@ -278,6 +321,26 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
 
   return (
     <Host style={{ flex: 1 }} useViewportSizeMeasurement>
+      <ConfirmationDialog
+        title="Delete Expense"
+        isPresented={pendingDeleteId !== null}
+        onIsPresentedChange={shown => { if (!shown) setPendingDeleteId(null); }}
+      >
+        <ConfirmationDialog.Message>
+          <SwiftText>Move this expense to Recently Deleted?</SwiftText>
+        </ConfirmationDialog.Message>
+        <ConfirmationDialog.Actions>
+          <Button
+            label="Delete"
+            role="destructive"
+            onPress={() => {
+              if (pendingExpense) onDeleteConfirmed(pendingExpense);
+              setPendingDeleteId(null);
+            }}
+          />
+          <Button label="Cancel" role="cancel" onPress={() => setPendingDeleteId(null)} />
+        </ConfirmationDialog.Actions>
+      </ConfirmationDialog>
       <Form>
         <Section title="Savings Gap">
           <VStack alignment="leading" spacing={4}>
@@ -417,43 +480,30 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
             recentExpenses.map(expense => {
               const category = expense.category_id ? categoriesById[expense.category_id] : undefined;
               return (
-                <ConfirmationDialog
-                  key={expense.id}
-                  title="Delete Expense"
-                  isPresented={pendingDeleteId === expense.id}
-                  onIsPresentedChange={shown => { if (!shown) setPendingDeleteId(null); }}
-                >
-                  <ConfirmationDialog.Message>
-                    <SwiftText>Move this expense to Recently Deleted?</SwiftText>
-                  </ConfirmationDialog.Message>
-                  <ConfirmationDialog.Trigger>
-                    <HStack spacing={12} modifiers={[frame({ maxWidth: Infinity })]}>
-                      <SwiftText modifiers={[font({ size: 20 })]}>{category?.icon ?? '📦'}</SwiftText>
-                      <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity })]}>
-                        <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'medium' })]}>
-                          {category?.name ?? 'Uncategorized'}
-                        </SwiftText>
-                        <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
-                          {fmtDate(expense.date, today)}
-                        </SwiftText>
-                      </VStack>
-                      <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'semibold' })]}>
-                        −{fmtPeso(expense.amount)}
-                      </SwiftText>
-                    </HStack>
-                  </ConfirmationDialog.Trigger>
-                  <ConfirmationDialog.Actions>
+                <SwipeActions key={expense.id}>
+                  <SwipeActions.Actions edge="trailing">
                     <Button
                       label="Delete"
+                      systemImage="trash"
                       role="destructive"
-                      onPress={() => {
-                        onDeleteConfirmed(expense);
-                        setPendingDeleteId(null);
-                      }}
+                      onPress={() => setPendingDeleteId(expense.id)}
                     />
-                    <Button label="Cancel" role="cancel" onPress={() => setPendingDeleteId(null)} />
-                  </ConfirmationDialog.Actions>
-                </ConfirmationDialog>
+                  </SwipeActions.Actions>
+                  <HStack spacing={12} modifiers={[frame({ maxWidth: Infinity })]}>
+                    <SwiftText modifiers={[font({ size: 20 })]}>{category?.icon ?? '📦'}</SwiftText>
+                    <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity })]}>
+                      <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'medium' })]}>
+                        {category?.name ?? 'Uncategorized'}
+                      </SwiftText>
+                      <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
+                        {fmtDate(expense.date, today)}
+                      </SwiftText>
+                    </VStack>
+                    <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'semibold' })]}>
+                      −{fmtPeso(expense.amount)}
+                    </SwiftText>
+                  </HStack>
+                </SwipeActions>
               );
             })
           )}
