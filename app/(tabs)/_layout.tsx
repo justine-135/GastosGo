@@ -16,24 +16,14 @@ function HeaderPlusButton() {
   );
 }
 
-const TAB_SCREEN_OPTIONS = { headerShown: true, headerRight: () => <HeaderPlusButton /> } as const;
-
-function TabScreens() {
-  return (
-    <>
-      <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="history" options={{ title: 'History' }} />
-      <Tabs.Screen name="budgets" options={{ title: 'Budgets' }} />
-      <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
-    </>
-  );
-}
-
 export default function TabsLayout() {
   if (Platform.OS !== 'ios') {
     return (
-      <Tabs screenOptions={TAB_SCREEN_OPTIONS}>
-        <TabScreens />
+      <Tabs screenOptions={{ headerShown: true, headerRight: () => <HeaderPlusButton /> }}>
+        <Tabs.Screen name="index" options={{ title: 'Home' }} />
+        <Tabs.Screen name="history" options={{ title: 'History' }} />
+        <Tabs.Screen name="budgets" options={{ title: 'Budgets' }} />
+        <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
       </Tabs>
     );
   }
