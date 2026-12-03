@@ -1,11 +1,6 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-
-const mockShowActionSheet = jest.fn();
-
-jest.mock('@expo/react-native-action-sheet', () => ({
-  useActionSheet: () => ({ showActionSheetWithOptions: mockShowActionSheet }),
-}));
+import { Alert, Platform } from 'react-native';
 
 jest.mock('expo-router', () => ({
   useFocusEffect: (cb: () => (() => void) | void) => {
@@ -17,6 +12,29 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
   ImpactFeedbackStyle: { Medium: 'medium' },
+}));
+
+jest.mock('@expo/ui/swift-ui', () => ({
+  Host: ({ children }: { children: React.ReactNode }) => children,
+  List: ({ children }: { children: React.ReactNode }) => children,
+  Section: ({ children }: { children: React.ReactNode; title?: string }) => children,
+  SwipeActions: Object.assign(
+    ({ children }: { children: React.ReactNode }) => children,
+    {
+      Actions: ({ children }: { children: React.ReactNode }) => children,
+    },
+  ),
+  ContextMenu: Object.assign(
+    ({ children }: { children: React.ReactNode }) => children,
+    {
+      Items: ({ children }: { children: React.ReactNode }) => children,
+      Trigger: ({ children }: { children: React.ReactNode }) => children,
+    },
+  ),
+  Button: ({ label, onPress }: { label: string; onPress: () => void }) => {
+    const { Text, Pressable } = require('react-native');
+    return <Pressable onPress={onPress}><Text>{label}</Text></Pressable>;
+  },
 }));
 
 jest.mock('../src/db', () => ({
@@ -60,48 +78,60 @@ import HistoryScreen from '../app/(tabs)/history';
 import { softDeleteExpense } from '../src/db/expenses';
 import * as Haptics from 'expo-haptics';
 
-describe('History action sheet', () => {
+describe('History expense interactions', () => {
   beforeEach(() => {
-    mockShowActionSheet.mockClear();
     (softDeleteExpense as jest.Mock).mockClear();
     (Haptics.impactAsync as jest.Mock).mockClear();
   });
 
-  it('shows action sheet with correct options on expense press', async () => {
-    const { getByText } = await render(<HistoryScreen />);
+  describe('Android — Alert fallback', () => {
+    beforeEach(() => {
+      Object.defineProperty(Platform, 'OS', { get: () => 'android' });
+    });
 
-    fireEvent.press(getByText('Coffee Shop'));
+    it('shows Alert with Delete and Cancel on expense press', async () => {
+      const alertSpy = jest.spyOn(Alert, 'alert');
+      const { getByText } = await render(<HistoryScreen />);
 
-    expect(mockShowActionSheet).toHaveBeenCalledTimes(1);
+      fireEvent.press(getByText('Coffee Shop'));
 
-    const [sheetConfig] = mockShowActionSheet.mock.calls[0];
-    expect(sheetConfig.options).toEqual(['Edit', 'Delete', 'Cancel']);
-    expect(sheetConfig.destructiveButtonIndex).toBe(1);
-    expect(sheetConfig.cancelButtonIndex).toBe(2);
-    expect(sheetConfig.title).toContain('Coffee Shop');
-    expect(sheetConfig.title).toContain('₱150');
+      expect(alertSpy).toHaveBeenCalledTimes(1);
+      const [title, , buttons] = alertSpy.mock.calls[0];
+      expect(title).toContain('Coffee Shop');
+      expect(title).toContain('₱150');
+      expect(buttons![0].text).toBe('Delete');
+      expect(buttons![0].style).toBe('destructive');
+      expect(buttons![1].text).toBe('Cancel');
+      alertSpy.mockRestore();
+    });
+
+    it('calls softDeleteExpense when Delete is confirmed', async () => {
+      const alertSpy = jest.spyOn(Alert, 'alert');
+      const { getByText } = await render(<HistoryScreen />);
+
+      fireEvent.press(getByText('Coffee Shop'));
+
+      const [, , buttons] = alertSpy.mock.calls[0];
+      buttons![0].onPress!();
+
+      expect(Haptics.impactAsync).toHaveBeenCalledWith('medium');
+      expect(softDeleteExpense).toHaveBeenCalledWith({}, 'exp-1');
+      alertSpy.mockRestore();
+    });
   });
 
-  it('calls softDeleteExpense when Delete is selected', async () => {
-    const { getByText } = await render(<HistoryScreen />);
+  describe('iOS — SwipeActions and ContextMenu Delete buttons', () => {
+    beforeEach(() => {
+      Object.defineProperty(Platform, 'OS', { get: () => 'ios' });
+    });
 
-    fireEvent.press(getByText('Coffee Shop'));
+    it('calls softDeleteExpense when any Delete button is pressed', async () => {
+      const { getAllByText } = await render(<HistoryScreen />);
 
-    const callback = mockShowActionSheet.mock.calls[0][1];
-    callback(1);
+      fireEvent.press(getAllByText('Delete')[0]);
 
-    expect(Haptics.impactAsync).toHaveBeenCalledWith('medium');
-    expect(softDeleteExpense).toHaveBeenCalledWith({}, 'exp-1');
-  });
-
-  it('does nothing when Cancel is selected', async () => {
-    const { getByText } = await render(<HistoryScreen />);
-
-    fireEvent.press(getByText('Coffee Shop'));
-
-    const callback = mockShowActionSheet.mock.calls[0][1];
-    callback(2);
-
-    expect(softDeleteExpense).not.toHaveBeenCalled();
+      expect(Haptics.impactAsync).toHaveBeenCalledWith('medium');
+      expect(softDeleteExpense).toHaveBeenCalledWith({}, 'exp-1');
+    });
   });
 });
