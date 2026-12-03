@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { getDb } from '../../src/db';
 import { listDeletedExpenses, restoreExpense, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
 import { listCategories, CategoryRow } from '../../src/db/categories';
 import { fmtPeso } from '../../src/utils/fmtPeso';
+import { colors } from '../../src/theme/colors';
 import { styles } from '../../src/screens/settings/recently-deleted.styles';
 
 export default function RecentlyDeletedScreen() {
@@ -29,6 +30,53 @@ export default function RecentlyDeletedScreen() {
   function handleDelete(expenseId: string) {
     softDeleteExpense(getDb(), expenseId);
     reload();
+  }
+
+  if (Platform.OS === 'ios') {
+    const { Host, List, Section, SwipeActions, Text: SwiftText, Button } = require('@expo/ui/swift-ui');
+    const { foregroundStyle } = require('@expo/ui/swift-ui/modifiers');
+
+    return (
+      <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }}>
+        <List>
+          <Section footer={<SwiftText>Items are kept for 30 days.</SwiftText>}>
+            {deletedExpenses.length === 0 ? (
+              <SwiftText
+                modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}
+              >
+                No recently deleted items.
+              </SwiftText>
+            ) : (
+              deletedExpenses.map((expense) => {
+                const category = expense.category_id ? categoriesById[expense.category_id] : undefined;
+                const displayName = expense.merchant ?? category?.name ?? 'Expense';
+                return (
+                  <SwipeActions key={expense.id}>
+                    <SwiftText>{`${displayName}  ${fmtPeso(expense.amount)}`}</SwiftText>
+                    <SwipeActions.Actions edge="leading">
+                      <Button
+                        label="Restore"
+                        systemImage="arrow.uturn.backward"
+                        onPress={() => handleRestore(expense.id)}
+                        modifiers={[foregroundStyle(colors.brand)]}
+                      />
+                    </SwipeActions.Actions>
+                    <SwipeActions.Actions edge="trailing">
+                      <Button
+                        role="destructive"
+                        label="Delete"
+                        systemImage="trash.fill"
+                        onPress={() => handleDelete(expense.id)}
+                      />
+                    </SwipeActions.Actions>
+                  </SwipeActions>
+                );
+              })
+            )}
+          </Section>
+        </List>
+      </Host>
+    );
   }
 
   return (
