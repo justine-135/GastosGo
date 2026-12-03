@@ -1,9 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Dimensions, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Platform, ScrollView, Text, View, Pressable, Keyboard, Animated, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import SegmentedControl from '@react-native-segmented-control/segmented-control';
-import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { getDb } from '../db';
 import {
@@ -13,23 +10,305 @@ import {
   deleteRule,
   deactivateRule,
   activateRule,
-  RecurringRuleRow,
 } from '../db/recurringRules';
 import { listCategories } from '../db/categories';
 import { colors } from '../theme/colors';
-import { styles } from '../screens/recurring-rule-sheet.styles';
 
 const PAYMENT_METHODS = ['Cash', 'GCash', 'Card', 'Others'];
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHLY_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
-const SLIDE_DURATION = 250;
-const SCREEN_WIDTH = Dimensions.get('window').width;
 
 interface RecurringRuleSheetProps {
   editRuleId?: string;
 }
 
 export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
+  if (Platform.OS === 'ios') {
+    return <RecurringRuleSheetiOS editRuleId={editRuleId} />;
+  }
+  return <RecurringRuleSheetAndroid editRuleId={editRuleId} />;
+}
+
+function RecurringRuleSheetiOS({ editRuleId }: RecurringRuleSheetProps) {
+  const {
+    Host,
+    Form,
+    Section,
+    TextField,
+    Picker,
+    Button,
+    Text: SwiftText,
+    NavigationStack,
+    NavigationLink,
+    NavigationDestination,
+    ConfirmationDialog,
+    useNativeState,
+  } = require('@expo/ui/swift-ui');
+  const {
+    buttonStyle,
+    tint,
+    disabled,
+    pickerStyle,
+    tag,
+    keyboardType,
+    autocorrectionDisabled,
+    navigationTitle,
+    navigationBarTitleDisplayMode,
+  } = require('@expo/ui/swift-ui/modifiers');
+
+  const router = useRouter();
+  const categories = useMemo(() => listCategories(getDb()), []);
+  const editRule = useMemo(
+    () => (editRuleId ? getRule(getDb(), editRuleId) : undefined),
+    [editRuleId],
+  );
+
+  const ruleNameState = useNativeState('');
+  const amountState = useNativeState('');
+  const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [frequency, setFrequency] = useState<'monthly' | 'weekly'>('monthly');
+  const [recurrenceDay, setRecurrenceDay] = useState(1);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [categoryName, setCategoryName] = useState<string | null>(null);
+  const [navPath, setNavPath] = useState<string[]>([]);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showPauseDialog, setShowPauseDialog] = useState(false);
+
+  useEffect(() => {
+    if (editRule) {
+      ruleNameState.set(editRule.name);
+      amountState.set(String(editRule.amount));
+      setCategoryId(editRule.category_id);
+      const matchedCategory = categories.find(c => c.id === editRule.category_id);
+      setCategoryName(matchedCategory ? `${matchedCategory.icon}  ${matchedCategory.name}` : null);
+      setPaymentMethod(editRule.payment_method);
+      setFrequency(editRule.frequency);
+      setRecurrenceDay(editRule.recurrence_day);
+    }
+  }, [editRule, categories]);
+
+  const amount = Number(amountState.value);
+  const canSave = amount > 0 && categoryId !== null && ruleNameState.value.trim().length > 0;
+
+  function handleSave() {
+    if (!canSave) return;
+    const db = getDb();
+    if (editRule) {
+      updateRule(db, editRule.id, {
+        name: ruleNameState.value.trim(),
+        amount,
+        categoryId: categoryId!,
+        frequency,
+        recurrenceDay,
+        paymentMethod,
+      });
+    } else {
+      insertRule(db, {
+        name: ruleNameState.value.trim(),
+        amount,
+        categoryId: categoryId!,
+        frequency,
+        recurrenceDay,
+        paymentMethod,
+      });
+    }
+    router.back();
+  }
+
+  function confirmDelete() {
+    if (!editRule) return;
+    deleteRule(getDb(), editRule.id);
+    router.back();
+  }
+
+  function confirmToggleActive() {
+    if (!editRule) return;
+    const db = getDb();
+    if (editRule.is_active) {
+      deactivateRule(db, editRule.id);
+    } else {
+      activateRule(db, editRule.id);
+    }
+    router.back();
+  }
+
+  const dayPickerValue = frequency === 'monthly' ? recurrenceDay : recurrenceDay;
+
+  return (
+    <Host style={{ flex: 1 }} seedColor={colors.brand}>
+      <NavigationStack path={navPath} onPathChange={setNavPath}>
+        <Form modifiers={[navigationTitle(editRule ? 'Edit Rule' : 'New Rule'), navigationBarTitleDisplayMode('inline')]}>
+          <Section title="Details">
+            <TextField
+              text={ruleNameState}
+              placeholder="Name (e.g. Netflix)"
+              modifiers={[autocorrectionDisabled()]}
+            />
+            <TextField
+              text={amountState}
+              placeholder="Amount"
+              modifiers={[keyboardType('decimal-pad'), autocorrectionDisabled()]}
+            />
+            <NavigationLink value="category-picker">
+              <SwiftText>{categoryName ?? 'Category'}</SwiftText>
+            </NavigationLink>
+          </Section>
+
+          <Section title="Payment Method">
+            <Picker
+              selection={paymentMethod}
+              onSelectionChange={setPaymentMethod}
+              modifiers={[pickerStyle('segmented')]}
+            >
+              {PAYMENT_METHODS.map((method) => (
+                <SwiftText key={method} modifiers={[tag(method)]}>{method}</SwiftText>
+              ))}
+            </Picker>
+          </Section>
+
+          <Section title="Frequency">
+            <Picker
+              selection={frequency}
+              onSelectionChange={(value: 'monthly' | 'weekly') => {
+                setFrequency(value);
+                setRecurrenceDay(value === 'monthly' ? 1 : 0);
+              }}
+              modifiers={[pickerStyle('segmented')]}
+            >
+              <SwiftText modifiers={[tag('monthly')]}>Monthly</SwiftText>
+              <SwiftText modifiers={[tag('weekly')]}>Weekly</SwiftText>
+            </Picker>
+          </Section>
+
+          {frequency === 'weekly' ? (
+            <Section title="Day of Week">
+              <Picker
+                selection={recurrenceDay}
+                onSelectionChange={setRecurrenceDay}
+                modifiers={[pickerStyle('segmented')]}
+              >
+                {DAY_NAMES.map((dayName, index) => (
+                  <SwiftText key={dayName} modifiers={[tag(index)]}>{dayName}</SwiftText>
+                ))}
+              </Picker>
+            </Section>
+          ) : (
+            <Section title="Day of Month">
+              <Picker
+                selection={recurrenceDay}
+                onSelectionChange={setRecurrenceDay}
+                modifiers={[pickerStyle('wheel')]}
+              >
+                {MONTHLY_DAYS.map((dayNum) => (
+                  <SwiftText key={dayNum} modifiers={[tag(dayNum)]}>{String(dayNum)}</SwiftText>
+                ))}
+              </Picker>
+            </Section>
+          )}
+
+          <Section>
+            <Button
+              label="Save"
+              onPress={handleSave}
+              modifiers={[
+                buttonStyle('borderedProminent'),
+                tint(colors.brand),
+                disabled(!canSave),
+              ]}
+            />
+          </Section>
+
+          {editRule && (
+            <>
+              <Section>
+                <ConfirmationDialog
+                  title={editRule.is_active ? 'Pause Rule' : 'Resume Rule'}
+                  isPresented={showPauseDialog}
+                  onIsPresentedChange={setShowPauseDialog}
+                >
+                  <ConfirmationDialog.Trigger>
+                    <Button
+                      label={editRule.is_active ? 'Pause Rule' : 'Resume Rule'}
+                      onPress={() => setShowPauseDialog(true)}
+                      modifiers={[buttonStyle('bordered')]}
+                    />
+                  </ConfirmationDialog.Trigger>
+                  <ConfirmationDialog.Message>
+                    <SwiftText>
+                      {editRule.is_active
+                        ? 'The rule will be paused and no longer trigger reminders.'
+                        : 'The rule will resume triggering reminders.'}
+                    </SwiftText>
+                  </ConfirmationDialog.Message>
+                  <ConfirmationDialog.Actions>
+                    <Button
+                      label={editRule.is_active ? 'Pause' : 'Resume'}
+                      role="destructive"
+                      onPress={confirmToggleActive}
+                    />
+                    <Button label="Cancel" role="cancel" onPress={() => setShowPauseDialog(false)} />
+                  </ConfirmationDialog.Actions>
+                </ConfirmationDialog>
+              </Section>
+
+              <Section>
+                <ConfirmationDialog
+                  title="Delete Rule"
+                  isPresented={showDeleteDialog}
+                  onIsPresentedChange={setShowDeleteDialog}
+                >
+                  <ConfirmationDialog.Trigger>
+                    <Button
+                      label="Delete Rule"
+                      role="destructive"
+                      onPress={() => setShowDeleteDialog(true)}
+                      modifiers={[buttonStyle('bordered')]}
+                    />
+                  </ConfirmationDialog.Trigger>
+                  <ConfirmationDialog.Message>
+                    <SwiftText>This will permanently remove this recurring rule. Expenses already logged will remain.</SwiftText>
+                  </ConfirmationDialog.Message>
+                  <ConfirmationDialog.Actions>
+                    <Button label="Delete" role="destructive" onPress={confirmDelete} />
+                    <Button label="Cancel" role="cancel" onPress={() => setShowDeleteDialog(false)} />
+                  </ConfirmationDialog.Actions>
+                </ConfirmationDialog>
+              </Section>
+            </>
+          )}
+        </Form>
+
+        <NavigationDestination value="category-picker">
+          <Form modifiers={[navigationTitle('Category')]}>
+            <Section>
+              {categories.map((category) => (
+                <Button
+                  key={category.id}
+                  label={`${category.icon}  ${category.name}`}
+                  onPress={() => {
+                    setCategoryId(category.id);
+                    setCategoryName(`${category.icon}  ${category.name}`);
+                    setNavPath([]);
+                  }}
+                  modifiers={[buttonStyle('borderless')]}
+                />
+              ))}
+            </Section>
+          </Form>
+        </NavigationDestination>
+      </NavigationStack>
+    </Host>
+  );
+}
+
+function RecurringRuleSheetAndroid({ editRuleId }: RecurringRuleSheetProps) {
+  const SegmentedControl = require('@react-native-segmented-control/segmented-control').default;
+  const { useRef } = require('react');
+  const { LinearGradient } = require('expo-linear-gradient');
+  const Haptics = require('expo-haptics');
+  const { Alert, TextInput } = require('react-native');
+  const { styles } = require('../screens/recurring-rule-sheet.styles');
+
   const router = useRouter();
   const saveScale = useRef(new Animated.Value(1)).current;
   const slideX = useRef(new Animated.Value(0)).current;
@@ -51,6 +330,7 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
   const [recurrenceDay, setRecurrenceDay] = useState(1);
   const [sheetView, setSheetView] = useState<'form' | 'category-picker'>('form');
 
+  const SCREEN_WIDTH = Dimensions.get('window').width;
   const amount = Number(amountText);
   const canSave = amount > 0 && categoryId !== null && ruleName.trim().length > 0;
 
@@ -69,11 +349,11 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
 
   function openCategoryPicker() {
     setSheetView('category-picker');
-    Animated.timing(slideX, { toValue: -SCREEN_WIDTH, duration: SLIDE_DURATION, useNativeDriver: true }).start();
+    Animated.timing(slideX, { toValue: -SCREEN_WIDTH, duration: 250, useNativeDriver: true }).start();
   }
 
   function closeToForm() {
-    Animated.timing(slideX, { toValue: 0, duration: SLIDE_DURATION, useNativeDriver: true }).start(() => {
+    Animated.timing(slideX, { toValue: 0, duration: 250, useNativeDriver: true }).start(() => {
       setSheetView('form');
     });
   }
@@ -142,7 +422,6 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
           <View style={styles.header}>
             <Text style={styles.title}>{editRule ? 'Edit Rule' : 'New Rule'}</Text>
           </View>
-
           <ScrollView style={styles.sheetContent} keyboardShouldPersistTaps="handled">
             <Pressable onPress={Keyboard.dismiss}>
               <View style={styles.fieldGroup}>
@@ -159,7 +438,6 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
                   />
                 </View>
               </View>
-
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Amount</Text>
                 <View style={[styles.inputWrap, amountFocused && styles.inputWrapFocused]}>
@@ -176,7 +454,6 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
                   />
                 </View>
               </View>
-
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Category</Text>
                 <Pressable style={styles.inputWrap} onPress={openCategoryPicker}>
@@ -188,23 +465,21 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
                   <Feather name="chevron-right" size={16} color={colors.gray} />
                 </Pressable>
               </View>
-
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Payment Method</Text>
                 <SegmentedControl
                   values={PAYMENT_METHODS}
                   selectedIndex={PAYMENT_METHODS.indexOf(paymentMethod)}
-                  onChange={(event) => { Haptics.selectionAsync(); setPaymentMethod(PAYMENT_METHODS[event.nativeEvent.selectedSegmentIndex]); }}
+                  onChange={(event: any) => { Haptics.selectionAsync(); setPaymentMethod(PAYMENT_METHODS[event.nativeEvent.selectedSegmentIndex]); }}
                   tintColor={colors.brand}
                 />
               </View>
-
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Frequency</Text>
                 <SegmentedControl
                   values={['Monthly', 'Weekly']}
                   selectedIndex={frequency === 'monthly' ? 0 : 1}
-                  onChange={(event) => {
+                  onChange={(event: any) => {
                     Haptics.selectionAsync();
                     const newFreq = event.nativeEvent.selectedSegmentIndex === 0 ? 'monthly' : 'weekly';
                     setFrequency(newFreq);
@@ -213,14 +488,13 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
                   tintColor={colors.brand}
                 />
               </View>
-
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>{frequency === 'monthly' ? 'Day of Month' : 'Day of Week'}</Text>
                 {frequency === 'weekly' ? (
                   <SegmentedControl
                     values={DAY_NAMES}
                     selectedIndex={recurrenceDay}
-                    onChange={(event) => { Haptics.selectionAsync(); setRecurrenceDay(event.nativeEvent.selectedSegmentIndex); }}
+                    onChange={(event: any) => { Haptics.selectionAsync(); setRecurrenceDay(event.nativeEvent.selectedSegmentIndex); }}
                     tintColor={colors.brand}
                   />
                 ) : (
@@ -242,7 +516,6 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
                   </ScrollView>
                 )}
               </View>
-
               <Animated.View style={{ transform: [{ scale: saveScale }] }}>
                 <Pressable
                   style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
@@ -261,7 +534,6 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
                   </LinearGradient>
                 </Pressable>
               </Animated.View>
-
               {editRule && (
                 <>
                   <Pressable style={styles.dangerButton} onPress={handleToggleActive}>
@@ -277,7 +549,6 @@ export function RecurringRuleSheet({ editRuleId }: RecurringRuleSheetProps) {
             </Pressable>
           </ScrollView>
         </View>
-
         <View style={[styles.slidePage, { width: SCREEN_WIDTH }]}>
           <View style={styles.categoryPickerHeader}>
             <Text style={styles.categoryPickerHeaderTitle}>Category</Text>
