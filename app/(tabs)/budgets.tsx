@@ -1,8 +1,8 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, PlatformColor, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
-import { Host, Form, Section, Button, ProgressView } from '@expo/ui/swift-ui';
-import { tint, foregroundStyle, font } from '@expo/ui/swift-ui/modifiers';
+import { Host, Form, Section, Button, ProgressView, NavigationStack, Toolbar, ToolbarItem, HStack, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
+import { tint, foregroundStyle, font, frame, navigationTitle } from '@expo/ui/swift-ui/modifiers';
 import { getDb } from '../../src/db';
 import { listCategories, CategoryRow } from '../../src/db/categories';
 import { listExpenses } from '../../src/db/expenses';
@@ -145,76 +145,86 @@ export default function BudgetsScreen() {
 
   return (
     <Host style={{ flex: 1 }} useViewportSizeMeasurement>
-      <Form>
-        <Section title={currentMonthLabel()}>
-          <ProgressView
-            value={summaryRatio}
-            modifiers={[tint(progressColor(summaryRatio))]}
-          >
-            <Text
-              modifiers={[
-                foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
-                font({ textStyle: 'caption' }),
-              ]}
-            >
-              {fmtPeso(totalSpent)} of {fmtPeso(cap)}
-            </Text>
-          </ProgressView>
-        </Section>
+      <NavigationStack>
+        <Toolbar>
+          <Form modifiers={[navigationTitle('Budgets')]}>
+            <Section>
+              <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ textStyle: 'caption' })]}>
+                {currentMonthLabel()}
+              </SwiftText>
+              <ProgressView
+                value={summaryRatio}
+                modifiers={[tint(progressColor(summaryRatio)), frame({ maxWidth: Infinity })]}
+              >
+                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ textStyle: 'caption' })]}>
+                  {fmtPeso(totalSpent)} of {fmtPeso(cap)}
+                </SwiftText>
+              </ProgressView>
+            </Section>
 
-        <Section title="Budget Cycle">
-          <Button
-            label={`Start Day · ${cycleStartDay}`}
-            onPress={() => router.push('/settings/budget-cycle')}
-            modifiers={[foregroundStyle(PlatformColor('label') as any)]}
-          />
-        </Section>
+            <Section title="Budget Cycle">
+              <Button
+                label={`Start Day · ${cycleStartDay}`}
+                onPress={() => router.push('/settings/budget-cycle')}
+                modifiers={[foregroundStyle(PlatformColor('label') as any)]}
+              />
+            </Section>
 
-        {categories.length === 0 ? (
-          <Section>
-            <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
-              No categories found.
-            </Text>
-          </Section>
-        ) : (
-          <Section
-            title="Categories"
-            footer={
-              <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'tertiary' })]}>
-                Tap a category to edit its limit
-              </Text>
-            }
-          >
-            {categories.map((category) => {
-              const status = statusById[category.id];
-              const hasLimit = category.monthly_budget > 0;
-              const spent = status?.spent ?? 0;
-              const fillRatio = hasLimit ? Math.min(spent / category.monthly_budget, 1) : 0;
+            {categories.length === 0 ? (
+              <Section>
+                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+                  No categories found.
+                </SwiftText>
+              </Section>
+            ) : (
+              <Section
+                title="Categories"
+                footer={
+                  <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'tertiary' })]}>
+                    Tap a category to edit its limit
+                  </SwiftText>
+                }
+              >
+                {categories.map((category) => {
+                  const status = statusById[category.id];
+                  const hasLimit = category.monthly_budget > 0;
+                  const spent = status?.spent ?? 0;
+                  const fillRatio = hasLimit ? Math.min(spent / category.monthly_budget, 1) : 0;
 
-              return (
-                <Button
-                  key={category.id}
-                  onPress={() => router.push({ pathname: '/budget-edit', params: { categoryId: category.id } })}
-                  modifiers={[foregroundStyle(PlatformColor('label') as any)]}
-                >
-                  <>
-                    <Text>{category.icon} {category.name}</Text>
-                    <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
-                      {fmtPeso(spent)}{hasLimit ? ` of ${fmtPeso(category.monthly_budget)}` : ''}
-                    </Text>
-                    {hasLimit && (
-                      <ProgressView
-                        value={fillRatio}
-                        modifiers={[tint(progressColor(fillRatio))]}
-                      />
-                    )}
-                  </>
-                </Button>
-              );
-            })}
-          </Section>
-        )}
-      </Form>
+                  return (
+                    <Button
+                      key={category.id}
+                      onPress={() => router.push({ pathname: '/budget-edit', params: { categoryId: category.id } })}
+                      modifiers={[foregroundStyle(PlatformColor('label') as any)]}
+                    >
+                      <VStack alignment="leading" spacing={4}>
+                        <HStack spacing={6}>
+                          <SwiftText>{category.icon}</SwiftText>
+                          <SwiftText modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>{category.name}</SwiftText>
+                          <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>
+                            {fmtPeso(spent)}{hasLimit ? ` of ${fmtPeso(category.monthly_budget)}` : ''}
+                          </SwiftText>
+                        </HStack>
+                        {hasLimit && (
+                          <ProgressView
+                            value={fillRatio}
+                            modifiers={[tint(progressColor(fillRatio)), frame({ maxWidth: Infinity })]}
+                          />
+                        )}
+                      </VStack>
+                    </Button>
+                  );
+                })}
+              </Section>
+            )}
+          </Form>
+          <Toolbar.Content>
+            <ToolbarItem placement="topBarTrailing">
+              <Button systemImage="plus" onPress={() => router.push('/add-expense')} />
+            </ToolbarItem>
+          </Toolbar.Content>
+        </Toolbar>
+      </NavigationStack>
     </Host>
   );
 }
