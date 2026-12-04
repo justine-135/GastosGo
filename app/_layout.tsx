@@ -105,6 +105,7 @@ export default function RootLayout() {
             headerBlurEffect: 'systemMaterial',
             headerTransparent: true,
             headerLargeTitle: false,
+            headerBackTitle: 'Back',
           }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="onboarding" options={{ headerShown: false }} />

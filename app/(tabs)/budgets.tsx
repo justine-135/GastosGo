@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, PlatformColor, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { Host, Form, Section, Button, ProgressView, NavigationStack, Toolbar, ToolbarItem, HStack, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
-import { tint, foregroundStyle, font, frame, navigationTitle } from '@expo/ui/swift-ui/modifiers';
+import { tint, foregroundStyle, font, frame, listRowSeparator, navigationTitle } from '@expo/ui/swift-ui/modifiers';
 import { getDb } from '../../src/db';
 import { listCategories, CategoryRow } from '../../src/db/categories';
 import { listExpenses } from '../../src/db/expenses';
@@ -148,7 +148,7 @@ export default function BudgetsScreen() {
       <NavigationStack>
         <Toolbar>
           <Form modifiers={[navigationTitle('Budgets')]}>
-            <Section>
+            <Section title="Overview">
               <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ textStyle: 'caption' })]}>
                 {currentMonthLabel()}
               </SwiftText>
@@ -195,7 +195,7 @@ export default function BudgetsScreen() {
                     <Button
                       key={category.id}
                       onPress={() => router.push({ pathname: '/budget-edit', params: { categoryId: category.id } })}
-                      modifiers={[foregroundStyle(PlatformColor('label') as any)]}
+                      modifiers={[foregroundStyle(PlatformColor('label') as any), listRowSeparator('hidden')]}
                     >
                       <VStack alignment="leading" spacing={4}>
                         <HStack spacing={6}>
@@ -220,7 +220,7 @@ export default function BudgetsScreen() {
           </Form>
           <Toolbar.Content>
             <ToolbarItem placement="topBarTrailing">
-              <Button systemImage="plus" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
+              <Button systemImage="plus" label="Add Expense" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
             </ToolbarItem>
           </Toolbar.Content>
         </Toolbar>

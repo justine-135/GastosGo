@@ -77,11 +77,11 @@ function SettingsIOS({
     Text: SwiftText,
     Button,
   } = require('@expo/ui/swift-ui');
-  const { foregroundStyle } = require('@expo/ui/swift-ui/modifiers');
+  const { foregroundStyle, navigationTitle } = require('@expo/ui/swift-ui/modifiers');
 
   return (
     <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }}>
-      <Form>
+      <Form modifiers={[navigationTitle('Settings')]}>
         <Section title="Income & Budget">
           <LabeledContent label={
             <Label title="Income Mode" systemImage="arrow.up.right.circle.fill" />
