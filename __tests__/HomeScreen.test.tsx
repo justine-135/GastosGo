@@ -20,7 +20,7 @@ jest.mock('expo-haptics', () => ({
 jest.mock('@expo/ui/swift-ui', () => ({
   Host: ({ children }: { children: React.ReactNode }) => children,
   Form: ({ children }: { children: React.ReactNode }) => children,
-  Section: ({ children }: { children: React.ReactNode; title?: string }) => children,
+  Section: ({ children, header }: { children: React.ReactNode; title?: string; header?: React.ReactNode }) => <>{header}{children}</>,
   VStack: ({ children }: { children: React.ReactNode }) => children,
   HStack: ({ children }: { children: React.ReactNode }) => children,
   ProgressView: () => null,
@@ -57,6 +57,7 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => ({
   foregroundStyle: () => ({}),
   frame: () => ({}),
   buttonStyle: () => ({}),
+  listRowSeparator: () => ({}),
   tint: () => ({}),
   navigationTitle: () => ({}),
 }));

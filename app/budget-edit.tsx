@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Switch } from '@expo/ui';
+import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { getDb } from '../src/db';

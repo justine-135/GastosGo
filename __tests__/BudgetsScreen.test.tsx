@@ -44,6 +44,7 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => ({
   foregroundStyle: () => ({}),
   font: () => ({}),
   frame: () => ({}),
+  listRowSeparator: () => ({}),
   navigationTitle: () => ({}),
 }));
 
@@ -88,8 +89,8 @@ describe('BudgetsScreen (iOS)', () => {
   });
 
   it('header "+" press calls router.push to /add-expense', async () => {
-    const { getByTestId } = await render(<BudgetsScreen />);
-    fireEvent.press(getByTestId('toolbar-btn-plus'));
+    const { getByText } = await render(<BudgetsScreen />);
+    fireEvent.press(getByText('Add Expense'));
     expect(mockPush).toHaveBeenCalledWith('/add-expense');
   });
 

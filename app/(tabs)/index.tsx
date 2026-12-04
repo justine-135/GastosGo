@@ -18,7 +18,7 @@ import {
   ToolbarItem,
   VStack,
 } from '@expo/ui/swift-ui';
-import { font, foregroundStyle, frame, buttonStyle, navigationTitle, tint } from '@expo/ui/swift-ui/modifiers';
+import { font, foregroundStyle, frame, buttonStyle, listRowSeparator, navigationTitle, tint } from '@expo/ui/swift-ui/modifiers';
 import { setOnExpenseSaved, notifyExpenseSaved } from '../../src/lib/expenseSavedBridge';
 import { getDb } from '../../src/db';
 import { listExpenses, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
@@ -403,7 +403,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                   const catPct = category.monthly_budget > 0 ? Math.min(1, spent / category.monthly_budget) : 0;
                   const catFill = catPct >= 1 ? colors.red : catPct >= 0.75 ? colors.amber : colors.green;
                   return (
-                    <VStack key={category.id} alignment="leading" spacing={4}>
+                    <VStack key={category.id} alignment="leading" spacing={4} modifiers={[listRowSeparator('hidden')]}>
                       <HStack alignment="center" spacing={6}>
                         <SwiftText modifiers={[font({ size: 15 })]}>{category.icon}</SwiftText>
                         <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 13, weight: 'medium' }), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{category.name}</SwiftText>
@@ -418,17 +418,21 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
               </Section>
             )}
 
-            <Section title="Upcoming Bills">
-              <HStack alignment="center">
-                <Spacer />
-                <Button
-                  label="See All"
-                  onPress={() => router.push('/recurring-rules')}
-                  modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
-                />
-              </HStack>
+            <Section
+              header={
+                <HStack>
+                  <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12, weight: 'semibold' })]}>UPCOMING BILLS</SwiftText>
+                  <Spacer />
+                  <Button
+                    label="See All"
+                    onPress={() => router.push('/recurring-rules')}
+                    modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
+                  />
+                </HStack>
+              }
+            >
               {upcomingRules.length === 0 ? (
-                <VStack alignment="center" spacing={4}>
+                <VStack alignment="center" spacing={4} modifiers={[frame({ maxWidth: Infinity })]}>
                   <SwiftText modifiers={[font({ size: 28 })]}>🔁</SwiftText>
                   <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 15, weight: 'semibold' })]}>No upcoming bills</SwiftText>
                   <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>
@@ -471,19 +475,23 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
               )}
             </Section>
 
-            <Section title="Recent">
-              {recentExpenses.length > 0 && (
-                <HStack alignment="center">
+            <Section
+              header={
+                <HStack>
+                  <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12, weight: 'semibold' })]}>RECENT</SwiftText>
                   <Spacer />
-                  <Button
-                    label="See All"
-                    onPress={() => router.push('/history')}
-                    modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
-                  />
+                  {recentExpenses.length > 0 && (
+                    <Button
+                      label="See All"
+                      onPress={() => router.push('/history')}
+                      modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
+                    />
+                  )}
                 </HStack>
-              )}
+              }
+            >
               {recentExpenses.length === 0 ? (
-                <VStack alignment="center" spacing={8}>
+                <VStack alignment="center" spacing={8} modifiers={[frame({ maxWidth: Infinity })]}>
                   <SwiftText modifiers={[font({ size: 40 })]}>📋</SwiftText>
                   <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 18, weight: 'bold' })]}>No expenses yet</SwiftText>
                   <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 14 })]}>Tap + to log one</SwiftText>

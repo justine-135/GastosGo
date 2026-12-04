@@ -3,7 +3,7 @@ import { Alert, Platform, PlatformColor, Pressable, SectionList, Text, View } fr
 import { useFocusEffect, router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Host, List, Section, SwipeActions, Button, ContextMenu, NavigationStack, Toolbar, ToolbarItem, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
-import { navigationTitle, foregroundStyle, font, tint } from '@expo/ui/swift-ui/modifiers';
+import { navigationTitle, foregroundStyle, font, frame, tint } from '@expo/ui/swift-ui/modifiers';
 import { colors } from '../../src/theme/colors';
 import { getDb } from '../../src/db';
 import { listExpenses, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
@@ -54,13 +54,13 @@ export default function HistoryScreen() {
 
   if (Platform.OS === 'ios') {
     return (
-      <Host>
+      <Host style={{ flex: 1 }} useViewportSizeMeasurement>
         <NavigationStack>
           <Toolbar>
             <List modifiers={[navigationTitle('History')]}>
               {sections.length === 0 ? (
                 <Section>
-                  <VStack alignment="center" spacing={8}>
+                  <VStack alignment="center" spacing={8} modifiers={[frame({ maxWidth: Infinity })]}>
                     <SwiftText modifiers={[font({ size: 40 })]}>📋</SwiftText>
                     <SwiftText modifiers={[foregroundStyle(PlatformColor('label') as any), font({ size: 18, weight: 'bold' })]}>No expenses yet</SwiftText>
                     <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 14 })]}>Tap + to log one</SwiftText>
@@ -125,7 +125,7 @@ export default function HistoryScreen() {
             </List>
             <Toolbar.Content>
               <ToolbarItem placement="topBarTrailing">
-                <Button systemImage="plus" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
+                <Button systemImage="plus" label="Add Expense" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
               </ToolbarItem>
             </Toolbar.Content>
           </Toolbar>

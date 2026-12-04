@@ -50,6 +50,7 @@ export default function RecurringRulesScreen() {
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.scrollContent}
+        contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
       >
         {rules.length === 0 ? (
