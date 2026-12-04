@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 
 const mockPush = jest.fn();
@@ -32,26 +33,33 @@ jest.mock('../src/components/TabBar', () => ({
   TabBar: () => null,
 }));
 
-jest.mock('@expo/ui/swift-ui', () => ({
-  TabView: Object.assign(
+jest.mock('expo-router/native-tabs', () => ({
+  NativeTabs: Object.assign(
     () => null,
-    { Tab: () => null },
+    {
+      Trigger: Object.assign(() => null, {
+        Label: () => null,
+        Icon: () => null,
+      }),
+    },
   ),
 }));
 
-jest.mock('@expo/ui/swift-ui/modifiers', () => ({
-  tabViewStyle: () => ({}),
-}));
-
-import { Platform } from 'react-native';
 import TabsLayout from '../app/(tabs)/_layout';
 import * as Haptics from 'expo-haptics';
 
 describe('HeaderPlusButton', () => {
+  let originalOS: string;
+
   beforeEach(() => {
     mockPush.mockClear();
     (Haptics.impactAsync as jest.Mock).mockClear();
-    Object.defineProperty(Platform, 'OS', { get: () => 'android' });
+    originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { get: () => 'android', configurable: true });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { get: () => originalOS, configurable: true });
   });
 
   it('renders a plus icon', async () => {
