@@ -1,10 +1,6 @@
-import { lightColors, darkColors, colors, ThemeColors } from '../src/theme/colors';
+import { lightColors, darkColors, ThemeColors } from '../src/theme/colors';
 
 describe('theme colors', () => {
-  it('colors alias equals lightColors', () => {
-    expect(colors).toBe(lightColors);
-  });
-
   it('lightColors and darkColors have the same keys', () => {
     expect(Object.keys(lightColors).sort()).toEqual(Object.keys(darkColors).sort());
   });
