@@ -4,13 +4,15 @@ import { Stack, useLocalSearchParams, router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { getDb } from '../src/db';
 import { listCategories, updateCategoryBudget } from '../src/db/categories';
-import { colors } from '../src/theme';
-import { styles } from '../src/screens/budget-edit.styles';
+import { useThemeColors } from '../src/theme';
+import { createStyles } from '../src/screens/budget-edit.styles';
 
 export default function BudgetEditScreen() {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
   const db = getDb();
-  const category = listCategories(db).find((c) => c.id === categoryId);
+  const category = listCategories(db).find((cat) => cat.id === categoryId);
 
   const [limitInput, setLimitInput] = useState(
     category && category.monthly_budget > 0 ? String(category.monthly_budget) : '',
@@ -74,6 +76,8 @@ export default function BudgetEditScreen() {
           <Switch
             value={carryoverEnabled}
             onValueChange={(value) => { Haptics.selectionAsync(); setCarryoverEnabled(value); }}
+            trackColor={{ false: colors.gray2, true: colors.green }}
+            thumbColor={colors.card}
           />
         </View>
       </ScrollView>

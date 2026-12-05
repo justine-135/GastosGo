@@ -15,6 +15,7 @@ export interface RecurringRuleRow {
   behaviour: string;
   is_active: number;
   payment_method: string;
+  last_actioned_date: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -48,9 +49,11 @@ export function listRules(db: DbDriver): RecurringRuleRow[] {
 export function listUpcomingRules(db: DbDriver, today: string): RecurringRuleRow[] {
   return db.query<RecurringRuleRow>(
     `SELECT * FROM recurring_rules
-     WHERE is_active = 1 AND (next_due_date <= date(?, '+7 days') OR next_due_date < ?)
+     WHERE is_active = 1
+       AND (next_due_date <= date(?, '+7 days') OR next_due_date < ?)
+       AND (last_actioned_date IS NULL OR last_actioned_date != ?)
      ORDER BY next_due_date ASC`,
-    [today, today],
+    [today, today, today],
   );
 }
 
@@ -165,10 +168,10 @@ export function markAsPaid(db: DbDriver, ruleId: string): string {
 
   const newNextDueDate = advanceToFuture(rule.next_due_date, rule.recurrence_day, rule.frequency, today);
   db.execute(
-    `UPDATE recurring_rules SET next_due_date = ?, updated_at = datetime('now') WHERE id = ?`,
-    [newNextDueDate, ruleId],
+    `UPDATE recurring_rules SET next_due_date = ?, last_actioned_date = ?, updated_at = datetime('now') WHERE id = ?`,
+    [newNextDueDate, today, ruleId],
   );
-  enqueue(db, 'recurring_rules', 'update', ruleId, { id: ruleId, next_due_date: newNextDueDate });
+  enqueue(db, 'recurring_rules', 'update', ruleId, { id: ruleId, next_due_date: newNextDueDate, last_actioned_date: today });
 
   return expenseId;
 }
@@ -180,8 +183,8 @@ export function skipRule(db: DbDriver, ruleId: string): void {
   const today = todayStr();
   const newNextDueDate = advanceToFuture(rule.next_due_date, rule.recurrence_day, rule.frequency, today);
   db.execute(
-    `UPDATE recurring_rules SET next_due_date = ?, updated_at = datetime('now') WHERE id = ?`,
-    [newNextDueDate, ruleId],
+    `UPDATE recurring_rules SET next_due_date = ?, last_actioned_date = ?, updated_at = datetime('now') WHERE id = ?`,
+    [newNextDueDate, today, ruleId],
   );
-  enqueue(db, 'recurring_rules', 'update', ruleId, { id: ruleId, next_due_date: newNextDueDate });
+  enqueue(db, 'recurring_rules', 'update', ruleId, { id: ruleId, next_due_date: newNextDueDate, last_actioned_date: today });
 }

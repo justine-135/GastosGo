@@ -6,7 +6,7 @@ import { Feather } from '@expo/vector-icons';
 import { getDb } from '../../src/db';
 import { saveSettings, markOnboardingDone, IncomeMode } from '../../src/db/settings';
 import { styles } from '../../src/screens/onboarding/amounts.styles';
-import { colors } from '../../src/theme/colors';
+import { lightColors as colors } from '../../src/theme/colors';
 
 export default function OnboardingAmounts() {
   const { mode } = useLocalSearchParams<{ mode: IncomeMode }>();

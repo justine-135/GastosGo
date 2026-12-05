@@ -12,7 +12,7 @@ import {
   activateRule,
 } from '../db/recurringRules';
 import { listCategories } from '../db/categories';
-import { colors } from '../theme/colors';
+import { lightColors as colors } from '../theme/colors';
 
 const PAYMENT_METHODS = ['Cash', 'GCash', 'Card', 'Others'];
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -307,7 +307,8 @@ function RecurringRuleSheetAndroid({ editRuleId }: RecurringRuleSheetProps) {
   const { LinearGradient } = require('expo-linear-gradient');
   const Haptics = require('expo-haptics');
   const { Alert, TextInput } = require('react-native');
-  const { styles } = require('../screens/recurring-rule-sheet.styles');
+  const { createStyles } = require('../screens/recurring-rule-sheet.styles');
+  const styles = createStyles(colors);
 
   const router = useRouter();
   const saveScale = useRef(new Animated.Value(1)).current;

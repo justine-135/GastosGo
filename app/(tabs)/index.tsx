@@ -32,8 +32,8 @@ import { computeGap, GapResult } from '../../src/utils/computeGap';
 import { remainingSpendable, spendingCap, budgetedSpent } from '../../src/utils/computeSpendingCap';
 import { fmtPeso, todayStr } from '../../src/utils/fmtPeso';
 import { fmtDate } from '../../src/utils/fmtDate';
-import { colors } from '../../src/theme';
-import { styles } from '../../src/screens/tabs/index.styles';
+import { useThemeColors } from '../../src/theme';
+import { createStyles } from '../../src/screens/tabs/index.styles';
 
 interface HomeData {
   gap: GapResult;
@@ -96,6 +96,8 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
   onMarkAsPaid: (ruleId: string) => void;
   onSkip: (ruleId: string) => void;
 }) {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const { gap, income, totalExpenses, spendable, cap, categories, expenses, categoriesById, upcomingRules } = homeData;
   const isOnTrack = gap.onTrack;
   const heroColor = isOnTrack ? colors.green : colors.red;
@@ -299,6 +301,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
   onMarkAsPaid: (ruleId: string) => void;
   onSkip: (ruleId: string) => void;
 }) {
+  const colors = useThemeColors();
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pendingExpense = homeData.expenses.find(e => e.id === pendingDeleteId) ?? null;
 
@@ -306,7 +309,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
   const isOnTrack = gap.onTrack;
   const statusColor = isOnTrack ? colors.green : colors.red;
 
-  const budgetedCategories = categories.filter(c => c.monthly_budget > 0);
+  const budgetedCategories = categories.filter(cat => cat.monthly_budget > 0);
   const categoryStatuses = budgetedSpent(expenses, categories);
   const recentExpenses = expenses.slice(0, 5);
   const spentSoFar = cap - (spendable ?? 0);
@@ -546,6 +549,8 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
 }
 
 export default function HomeScreen() {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [homeData, setHomeData] = useState<HomeData | null>(null);
 
   const reload = useCallback(() => {

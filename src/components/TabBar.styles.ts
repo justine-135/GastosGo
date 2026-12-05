@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing } from '../theme';
+import { ThemeColors } from '../theme/colors';
+import { shadows, spacing } from '../theme';
 
-export const styles = StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     height: spacing.tabBarHeight,
     flexDirection: 'row',
@@ -26,5 +27,19 @@ export const styles = StyleSheet.create({
   },
   tabLabelActive: {
     color: colors.brand,
+  },
+  fabSlot: {
+    width: 72,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 8,
+  },
+  fab: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadows.fab,
   },
 });

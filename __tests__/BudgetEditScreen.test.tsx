@@ -18,6 +18,17 @@ jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(),
 }));
 
+jest.mock('../src/theme', () => ({
+  useThemeColors: jest.fn(() => ({
+    bg: '#F7F7F9', card: '#FFFFFF', navy: '#111827', gray: '#6B7280',
+    gray2: '#D1D5DB', grayLight: '#F3F4F6', brand: '#4F6EF7', green: '#0D9488',
+    red: '#EF4444', sep: 'rgba(0,0,0,0.07)',
+  })),
+  spacing: { screenHPad: 20, radiusCard: 16, radiusSm: 10, radiusPill: 100, radiusGapCard: 24, radiusIcon: 12, radiusIconSm: 10, statusBarHeight: 44, navBarHeight: 96, tabBarHeight: 83 },
+  shadows: {},
+  colors: {},
+}));
+
 jest.mock('../src/db', () => ({
   getDb: jest.fn(() => ({})),
 }));

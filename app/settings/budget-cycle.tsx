@@ -4,8 +4,8 @@ import { useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { getDb } from '../../src/db';
 import { loadSettings, saveSettings } from '../../src/db/settings';
-import { colors } from '../../src/theme/colors';
-import { styles } from '../../src/screens/settings/budget-cycle.styles';
+import { useThemeColors } from '../../src/theme';
+import { createStyles } from '../../src/screens/settings/budget-cycle.styles';
 
 const PRESET_DAYS = [1, 5, 10, 15, 20, 25];
 
@@ -17,6 +17,7 @@ interface BudgetCycleIOSProps {
 }
 
 function BudgetCycleIOS({ selectedDay, customText, onSelectPreset, onCustomChange }: BudgetCycleIOSProps) {
+  const colors = useThemeColors();
   const { Host, Form, Section, Text: SwiftText, TextField, Button } = require('@expo/ui/swift-ui');
   const { useNativeState } = require('@expo/ui/swift-ui');
   const { tint } = require('@expo/ui/swift-ui/modifiers');
@@ -51,6 +52,8 @@ function BudgetCycleIOS({ selectedDay, customText, onSelectPreset, onCustomChang
 }
 
 export default function BudgetCycleScreen() {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [selectedDay, setSelectedDay] = useState(1);
   const [customText, setCustomText] = useState('');
 

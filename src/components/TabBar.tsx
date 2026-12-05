@@ -6,8 +6,8 @@ import { Feather } from '@expo/vector-icons';
 import { SymbolView } from 'expo-symbols';
 import type { SFSymbol } from 'sf-symbols-typescript';
 import { type BottomTabBarProps, type BottomTabViewRoute } from 'expo-router/build/layouts/Tabs';
-import { colors, typography } from '../theme';
-import { styles } from './TabBar.styles';
+import { useThemeColors, typography } from '../theme';
+import { createStyles } from './TabBar.styles';
 
 const TAB_ROUTES: Array<{
   name: string;
@@ -37,6 +37,8 @@ function TabItem({
   isActive: boolean;
   onPress: () => void;
 }) {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const scale = useRef(new Animated.Value(1)).current;
   const iconColor = isActive ? colors.brand : colors.gray2;
 
@@ -82,6 +84,9 @@ function TabItem({
 }
 
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
+
   function isRouteActive(routeName: string) {
     return state.routes[state.index].name === routeName;
   }

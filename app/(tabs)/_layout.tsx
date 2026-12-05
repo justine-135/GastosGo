@@ -3,9 +3,10 @@ import { Tabs, router } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import * as Haptics from 'expo-haptics';
 import { Feather } from '@expo/vector-icons';
-import { colors } from '../../src/theme';
+import { useThemeColors } from '../../src/theme';
 
 function HeaderPlusButton() {
+  const colors = useThemeColors();
   return (
     <Pressable
       onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push('/add-expense'); }}

@@ -8,11 +8,14 @@ import { getLatestCycleSnapshot, resetCurrentCycle, softDeleteCycleExpenses } fr
 import { listExpenses, ExpenseRow } from '../../src/db/expenses';
 import { cycleStartDate } from '../../src/utils/cycleDate';
 import { todayStr, fmtPeso } from '../../src/utils/fmtPeso';
-import { styles } from '../../src/screens/settings/reset-cycle.styles';
+import { useThemeColors } from '../../src/theme';
+import { createStyles } from '../../src/screens/settings/reset-cycle.styles';
 
 type Step = 'form' | 'expenses';
 
 export default function ResetCycleScreen() {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [step, setStep] = useState<Step>('form');
   const [incomeMode, setIncomeMode] = useState<IncomeMode>('salary');
   const [cycleStart, setCycleStart] = useState('');
@@ -276,6 +279,7 @@ function ResetCycleIOS({
   onClearExpenses,
   onDone,
 }: ResetCycleIOSProps) {
+  const colors = useThemeColors();
   const {
     Host,
     Form,

@@ -7,7 +7,8 @@ import { insertExpense } from '../db/expenses';
 import { listCategories } from '../db/categories';
 import { fmtDate } from '../utils/fmtDate';
 import { todayStr } from '../utils/fmtPeso';
-import { colors } from '../theme/colors';
+import { lightColors as colors } from '../theme/colors';
+import { useThemeColors } from '../theme';
 import { notifyExpenseSaved } from '../lib/expenseSavedBridge';
 
 const PAYMENT_METHODS = ['Cash', 'GCash', 'Card', 'Others'];
@@ -160,8 +161,10 @@ function AddExpenseSheetAndroid() {
   const DateTimePicker = require('@react-native-community/datetimepicker').default;
   const { LinearGradient } = require('expo-linear-gradient');
   const Haptics = require('expo-haptics');
-  const { styles } = require('../screens/add-expense.styles');
+  const { createStyles } = require('../screens/add-expense.styles');
 
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const router = useRouter();
   const saveScale = useRef(new Animated.Value(1)).current;
 

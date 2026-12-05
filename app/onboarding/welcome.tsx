@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Animated, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { styles } from '../../src/screens/onboarding/welcome.styles';
-import { colors } from '../../src/theme/colors';
+import { lightColors as colors } from '../../src/theme/colors';
 
 const FEATURE_PILLS = ['No account needed', 'Stays on your phone', 'Free forever'];
 
