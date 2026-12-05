@@ -121,44 +121,61 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.green,
     opacity: 0.08,
   },
-  capHeader: {
+  capHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
+    alignItems: 'center',
+    marginBottom: 10,
   },
   capCardLabel: {
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '600',
     color: colors.gray,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
   },
-  capSubLabel: {
+  capHeaderMeta: {
     fontSize: 12,
     color: colors.gray,
-    marginTop: 2,
   },
-  capAmountBlock: {
-    alignItems: 'flex-end',
+  capHeaderMetaValue: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: colors.navy,
   },
   capAmount: {
-    fontSize: 24,
+    fontSize: 32,
     fontWeight: '800',
     color: colors.navy,
     fontVariant: ['tabular-nums'],
+    letterSpacing: -1.5,
   },
-  capOfLabel: {
-    fontSize: 12,
+  capSubLabel: {
+    fontSize: 13,
     color: colors.gray,
     marginTop: 2,
+    marginBottom: 14,
+  },
+  capBarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
+  capBarPct: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.gray,
+    fontVariant: ['tabular-nums'],
+    minWidth: 32,
+    textAlign: 'right',
   },
   progressTrack: {
+    flex: 1,
     height: 6,
     borderRadius: 3,
     backgroundColor: colors.grayLight,
     overflow: 'hidden',
-    marginBottom: 12,
   },
   progressFill: {
     height: 6,
@@ -167,30 +184,44 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   catRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 7,
-    borderTopWidth: 0.5,
+    paddingVertical: 9,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.sep,
   },
   catRowFirst: {
     borderTopWidth: 0,
   },
+  catIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
   catEmoji: {
     fontSize: 15,
-    marginRight: 8,
+  },
+  catRowMain: {
+    flex: 1,
+  },
+  catRowTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 5,
   },
   catName: {
+    flex: 1,
     fontSize: 13,
     fontWeight: '500',
     color: colors.navy,
-    width: 72,
+    marginRight: 8,
   },
   catBarTrack: {
-    flex: 1,
     height: 4,
     borderRadius: 2,
     backgroundColor: colors.grayLight,
     overflow: 'hidden',
-    marginHorizontal: 8,
   },
   catBarFill: {
     height: 4,
@@ -201,8 +232,6 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '600',
     color: colors.navy,
     fontVariant: ['tabular-nums'],
-    minWidth: 64,
-    textAlign: 'right',
   },
 
   billsCard: {

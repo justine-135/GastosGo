@@ -111,19 +111,19 @@ describe('SettingsScreen', () => {
     expect(getByText('SOON')).toBeTruthy();
   });
 
-  it('Appearance section renders with Day, Moon, System options', async () => {
+  it('Appearance section renders with Light, Dark, System options', async () => {
     const { getByText } = await render(<SettingsScreen />);
 
     expect(getByText('Appearance')).toBeTruthy();
-    expect(getByText('Day')).toBeTruthy();
-    expect(getByText('Moon')).toBeTruthy();
+    expect(getByText('Light')).toBeTruthy();
+    expect(getByText('Dark')).toBeTruthy();
     expect(getByText('System')).toBeTruthy();
   });
 
-  it('selecting Moon calls setAppearanceMode with dark', async () => {
+  it('selecting Dark calls setAppearanceMode with dark', async () => {
     const { getByTestId } = await render(<SettingsScreen />);
 
-    await fireEvent.press(getByTestId('segment-Moon'));
+    await fireEvent.press(getByTestId('segment-Dark'));
     expect(mockSetAppearanceMode).toHaveBeenCalledWith('dark');
   });
 
@@ -131,8 +131,8 @@ describe('SettingsScreen', () => {
     mockAppearanceMode = 'dark';
 
     const { getByTestId } = await render(<SettingsScreen />);
-    const moonSegment = getByTestId('segment-Moon');
-    expect(moonSegment.props.accessibilityState.selected).toBe(true);
+    const darkSegment = getByTestId('segment-Dark');
+    expect(darkSegment.props.accessibilityState.selected).toBe(true);
   });
 
   it('selecting System calls setAppearanceMode with system', async () => {

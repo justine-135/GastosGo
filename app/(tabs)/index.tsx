@@ -171,18 +171,21 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
         <Animated.View style={[styles.capCard, capAnim]}>
           <View style={styles.capArc} />
 
-          <View style={styles.capHeader}>
-            <View>
-              <Text style={styles.capCardLabel}>SPENDING CAP</Text>
-              <Text style={styles.capSubLabel}>Remaining this cycle</Text>
-            </View>
-            <View style={styles.capAmountBlock}>
-              <Text style={styles.capAmount}>{fmtPeso(spendable)}</Text>
-              <Text style={styles.capOfLabel}>of {fmtPeso(cap)} cap</Text>
-            </View>
+          <View style={styles.capHeaderRow}>
+            <Text style={styles.capCardLabel}>SPENDING CAP</Text>
+            <Text style={styles.capHeaderMeta}>
+              <Text style={styles.capHeaderMetaValue}>{fmtPeso(cap)}</Text>
+              {' cap'}
+            </Text>
           </View>
 
-          <ProgressBar pct={capPct} color={barFillColor} trackStyle={styles.progressTrack} fillStyle={styles.progressFill} />
+          <Text style={[styles.capAmount, spendable < 0 && { color: colors.red }]}>{fmtPeso(spendable)}</Text>
+          <Text style={styles.capSubLabel}>remaining this cycle</Text>
+
+          <View style={styles.capBarRow}>
+            <ProgressBar pct={capPct} color={barFillColor} trackStyle={styles.progressTrack} fillStyle={styles.progressFill} />
+            <Text style={styles.capBarPct}>{Math.round(capPct * 100)}%</Text>
+          </View>
 
           {budgetedCategories.map((category, index) => {
             const statusEntry = categoryStatuses.find(s => s.categoryId === category.id);
@@ -192,12 +195,18 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
             const catFill = catPct >= 1 ? colors.red : catPct >= 0.75 ? colors.amber : colors.green;
             return (
               <View key={category.id} style={[styles.catRow, index === 0 && styles.catRowFirst]}>
-                <Text style={styles.catEmoji}>{category.icon}</Text>
-                <Text style={styles.catName}>{category.name}</Text>
-                <ProgressBar pct={catPct} color={catFill} trackStyle={styles.catBarTrack} fillStyle={styles.catBarFill} />
-                <Text style={[styles.catRemaining, remaining < 0 && { color: colors.red }]}>
-                  {fmtPeso(remaining)}
-                </Text>
+                <View style={[styles.catIconBox, { backgroundColor: `${category.color}18` }]}>
+                  <Text style={styles.catEmoji}>{category.icon}</Text>
+                </View>
+                <View style={styles.catRowMain}>
+                  <View style={styles.catRowTop}>
+                    <Text style={styles.catName} numberOfLines={1}>{category.name}</Text>
+                    <Text style={[styles.catRemaining, remaining < 0 && { color: colors.red }]}>
+                      {fmtPeso(remaining)}
+                    </Text>
+                  </View>
+                  <ProgressBar pct={catPct} color={catFill} trackStyle={styles.catBarTrack} fillStyle={styles.catBarFill} />
+                </View>
               </View>
             );
           })}
@@ -387,18 +396,27 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
 
             {spendable !== null && (
               <Section title="Spending Cap">
-                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
-                  Remaining this cycle
-                </SwiftText>
-                <HStack alignment="firstTextBaseline" spacing={4}>
-                  <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 22, weight: 'heavy' })]}>
-                    {fmtPeso(spendable)}
-                  </SwiftText>
-                  <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 12 })]}>
-                    of {fmtPeso(cap)} cap
-                  </SwiftText>
-                </HStack>
-                <ProgressView value={capPct} modifiers={[tint(capBarColor), frame({ maxWidth: Infinity })]} />
+                <VStack alignment="leading" spacing={8}>
+                  <HStack alignment="center" spacing={0}>
+                    <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
+                      <SwiftText modifiers={[foregroundStyle(spendable < 0 ? colors.red : (PlatformColor('label') as any)), font({ size: 30, weight: 'heavy' })]}>
+                        {fmtPeso(spendable)}
+                      </SwiftText>
+                      <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>
+                        remaining this cycle
+                      </SwiftText>
+                    </VStack>
+                    <VStack alignment="trailing" spacing={2}>
+                      <SwiftText modifiers={[foregroundStyle(PlatformColor('label') as any), font({ size: 13, weight: 'medium' })]}>
+                        {fmtPeso(cap)}
+                      </SwiftText>
+                      <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 11 })]}>
+                        cap
+                      </SwiftText>
+                    </VStack>
+                  </HStack>
+                  <ProgressView value={capPct} modifiers={[tint(capBarColor), frame({ maxWidth: Infinity })]} />
+                </VStack>
                 {budgetedCategories.map(category => {
                   const statusEntry = categoryStatuses.find(s => s.categoryId === category.id);
                   const spent = statusEntry?.spent ?? 0;
@@ -406,7 +424,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                   const catPct = category.monthly_budget > 0 ? Math.min(1, spent / category.monthly_budget) : 0;
                   const catFill = catPct >= 1 ? colors.red : catPct >= 0.75 ? colors.amber : colors.green;
                   return (
-                    <VStack key={category.id} alignment="leading" spacing={4} modifiers={[listRowSeparator('hidden')]}>
+                    <VStack key={category.id} alignment="leading" spacing={4}>
                       <HStack alignment="center" spacing={6}>
                         <SwiftText modifiers={[font({ size: 15 })]}>{category.icon}</SwiftText>
                         <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 13, weight: 'medium' }), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{category.name}</SwiftText>
