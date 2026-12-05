@@ -4,18 +4,20 @@ import { useFocusEffect, router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Host, List, Section, SwipeActions, Button, ContextMenu, NavigationStack, Toolbar, ToolbarItem, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
 import { navigationTitle, foregroundStyle, font, frame, tint } from '@expo/ui/swift-ui/modifiers';
-import { colors } from '../../src/theme/colors';
+import { useThemeColors } from '../../src/theme';
 import { getDb } from '../../src/db';
 import { listExpenses, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
 import { listCategories, CategoryRow } from '../../src/db/categories';
 import { fmtPeso, todayStr } from '../../src/utils/fmtPeso';
 import { fmtDate } from '../../src/utils/fmtDate';
 import { groupByDate } from '../../src/utils/groupByDate';
-import { styles } from '../../src/screens/tabs/history.styles';
+import { createStyles } from '../../src/screens/tabs/history.styles';
 
 type SectionData = { title: string; data: ExpenseRow[] };
 
 export default function HistoryScreen() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const [sections, setSections] = useState<SectionData[]>([]);
   const [categoriesById, setCategoriesById] = useState<Record<string, CategoryRow>>({});
 
@@ -125,7 +127,7 @@ export default function HistoryScreen() {
             </List>
             <Toolbar.Content>
               <ToolbarItem placement="topBarTrailing">
-                <Button systemImage="plus" label="Add Expense" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
+                <Button systemImage="plus" label="Add Expense" onPress={() => router.push('/add-expense')} modifiers={[tint(c.brand)]} />
               </ToolbarItem>
             </Toolbar.Content>
           </Toolbar>

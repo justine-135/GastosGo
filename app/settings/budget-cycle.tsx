@@ -4,8 +4,8 @@ import { useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { getDb } from '../../src/db';
 import { loadSettings, saveSettings } from '../../src/db/settings';
-import { colors } from '../../src/theme/colors';
-import { styles } from '../../src/screens/settings/budget-cycle.styles';
+import { useThemeColors } from '../../src/theme';
+import { createStyles } from '../../src/screens/settings/budget-cycle.styles';
 
 const PRESET_DAYS = [1, 5, 10, 15, 20, 25];
 
@@ -17,6 +17,7 @@ interface BudgetCycleIOSProps {
 }
 
 function BudgetCycleIOS({ selectedDay, customText, onSelectPreset, onCustomChange }: BudgetCycleIOSProps) {
+  const c = useThemeColors();
   const { Host, Form, Section, Text: SwiftText, TextField, Button } = require('@expo/ui/swift-ui');
   const { useNativeState } = require('@expo/ui/swift-ui');
   const { tint } = require('@expo/ui/swift-ui/modifiers');
@@ -24,7 +25,7 @@ function BudgetCycleIOS({ selectedDay, customText, onSelectPreset, onCustomChang
   const customState = useNativeState(customText);
 
   return (
-    <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }}>
+    <Host useViewportSizeMeasurement seedColor={c.brand} style={{ flex: 1 }}>
       <Form>
         <Section title="Cycle starts on day">
           {PRESET_DAYS.map((day) => (
@@ -33,7 +34,7 @@ function BudgetCycleIOS({ selectedDay, customText, onSelectPreset, onCustomChang
               label={`Day ${day}`}
               systemImage={selectedDay === day ? 'checkmark' : undefined}
               onPress={() => onSelectPreset(day)}
-              modifiers={selectedDay === day ? [tint(colors.brand)] : []}
+              modifiers={selectedDay === day ? [tint(c.brand)] : []}
             />
           ))}
         </Section>
@@ -51,6 +52,8 @@ function BudgetCycleIOS({ selectedDay, customText, onSelectPreset, onCustomChang
 }
 
 export default function BudgetCycleScreen() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const [selectedDay, setSelectedDay] = useState(1);
   const [customText, setCustomText] = useState('');
 
@@ -101,12 +104,12 @@ export default function BudgetCycleScreen() {
               style={({ pressed }) => [
                 styles.row,
                 index > 0 && styles.rowBorder,
-                pressed && { backgroundColor: colors.grayLight },
+                pressed && { backgroundColor: c.grayLight },
               ]}
               onPress={() => handleSelectPreset(day)}
             >
               <Text style={styles.rowLabel}>Day {day}</Text>
-              {selectedDay === day && <Feather name="check" size={18} color={colors.brand} />}
+              {selectedDay === day && <Feather name="check" size={18} color={c.brand} />}
             </Pressable>
           ))}
         </View>
@@ -117,7 +120,7 @@ export default function BudgetCycleScreen() {
           value={customText}
           onChangeText={handleCustomChange}
           placeholder="e.g. 3"
-          placeholderTextColor={colors.gray2}
+          placeholderTextColor={c.gray2}
           keyboardType="number-pad"
           maxLength={2}
         />

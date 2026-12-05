@@ -5,8 +5,8 @@ import SegmentedControl from '@expo/ui/community/segmented-control';
 import * as Haptics from 'expo-haptics';
 import { getDb } from '../../src/db';
 import { loadSettings, saveSettings, IncomeMode } from '../../src/db/settings';
-import { colors } from '../../src/theme/colors';
-import { styles } from '../../src/screens/settings/income-mode.styles';
+import { useThemeColors } from '../../src/theme';
+import { createStyles } from '../../src/screens/settings/income-mode.styles';
 
 const MODES: { key: IncomeMode; label: string; description: string }[] = [
   { key: 'salary', label: 'Salary', description: 'Fixed monthly income' },
@@ -15,6 +15,8 @@ const MODES: { key: IncomeMode; label: string; description: string }[] = [
 ];
 
 export default function IncomeModeScreen() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const [selectedMode, setSelectedMode] = useState<IncomeMode>('salary');
 
   useFocusEffect(
@@ -41,7 +43,7 @@ export default function IncomeModeScreen() {
           values={MODES.map((m) => m.label)}
           selectedIndex={selectedIndex}
           onChange={(event) => { Haptics.selectionAsync(); handleSelect(event.nativeEvent.selectedSegmentIndex); }}
-          tintColor={colors.brand}
+          tintColor={c.brand}
         />
         <Text style={styles.modeDescription}>{selectedDescription}</Text>
       </ScrollView>

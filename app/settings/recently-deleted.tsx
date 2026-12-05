@@ -5,10 +5,12 @@ import { getDb } from '../../src/db';
 import { listDeletedExpenses, restoreExpense, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
 import { listCategories, CategoryRow } from '../../src/db/categories';
 import { fmtPeso } from '../../src/utils/fmtPeso';
-import { colors } from '../../src/theme/colors';
-import { styles } from '../../src/screens/settings/recently-deleted.styles';
+import { useThemeColors } from '../../src/theme';
+import { createStyles } from '../../src/screens/settings/recently-deleted.styles';
 
 export default function RecentlyDeletedScreen() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const [deletedExpenses, setDeletedExpenses] = useState<ExpenseRow[]>([]);
   const [categoriesById, setCategoriesById] = useState<Record<string, CategoryRow>>({});
 
@@ -37,7 +39,7 @@ export default function RecentlyDeletedScreen() {
     const { foregroundStyle } = require('@expo/ui/swift-ui/modifiers');
 
     return (
-      <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }}>
+      <Host useViewportSizeMeasurement seedColor={c.brand} style={{ flex: 1 }}>
         <List>
           <Section footer={<SwiftText>Items are kept for 30 days.</SwiftText>}>
             {deletedExpenses.length === 0 ? (
@@ -58,7 +60,7 @@ export default function RecentlyDeletedScreen() {
                         label="Restore"
                         systemImage="arrow.uturn.backward"
                         onPress={() => handleRestore(expense.id)}
-                        modifiers={[foregroundStyle(colors.brand)]}
+                        modifiers={[foregroundStyle(c.brand)]}
                       />
                     </SwipeActions.Actions>
                     <SwipeActions.Actions edge="trailing">

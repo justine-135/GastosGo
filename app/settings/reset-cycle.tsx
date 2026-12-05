@@ -8,11 +8,14 @@ import { getLatestCycleSnapshot, resetCurrentCycle, softDeleteCycleExpenses } fr
 import { listExpenses, ExpenseRow } from '../../src/db/expenses';
 import { cycleStartDate } from '../../src/utils/cycleDate';
 import { todayStr, fmtPeso } from '../../src/utils/fmtPeso';
-import { styles } from '../../src/screens/settings/reset-cycle.styles';
+import { useThemeColors } from '../../src/theme';
+import { createStyles } from '../../src/screens/settings/reset-cycle.styles';
 
 type Step = 'form' | 'expenses';
 
 export default function ResetCycleScreen() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const [step, setStep] = useState<Step>('form');
   const [incomeMode, setIncomeMode] = useState<IncomeMode>('salary');
   const [cycleStart, setCycleStart] = useState('');
@@ -276,6 +279,7 @@ function ResetCycleIOS({
   onClearExpenses,
   onDone,
 }: ResetCycleIOSProps) {
+  const c = useThemeColors();
   const {
     Host,
     Form,
@@ -301,7 +305,7 @@ function ResetCycleIOS({
 
   if (step === 'expenses') {
     return (
-      <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }}>
+      <Host useViewportSizeMeasurement seedColor={c.brand} style={{ flex: 1 }}>
         <Form>
           <Section title="Income figures updated">
             <SwiftText>
@@ -355,7 +359,7 @@ function ResetCycleIOS({
   }
 
   return (
-    <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }}>
+    <Host useViewportSizeMeasurement seedColor={c.brand} style={{ flex: 1 }}>
       <Form>
         <Section title="Update figures for this cycle">
           {!isTarget && (

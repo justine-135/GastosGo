@@ -1,12 +1,12 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { ThemeColors } from '../../theme/colors';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 
-export const styles = StyleSheet.create({
+export const createStyles = (c: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: c.bg,
   },
   scrollContent: {
     paddingTop: spacing.navBarHeight + 16,
@@ -16,14 +16,14 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     fontFamily: 'Inter_600SemiBold',
-    color: colors.gray,
+    color: c.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     paddingHorizontal: spacing.screenHPad,
     marginBottom: 8,
   },
   card: {
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderRadius: spacing.radiusCard,
     marginHorizontal: spacing.screenHPad,
     marginBottom: 16,
@@ -39,31 +39,31 @@ export const styles = StyleSheet.create({
   },
   rowBorder: {
     borderTopWidth: 0.5,
-    borderTopColor: colors.sep,
+    borderTopColor: c.sep,
   },
   rowLabel: {
     flex: 1,
     fontSize: 16,
     fontWeight: '500',
     fontFamily: 'Inter_500Medium',
-    color: colors.navy,
+    color: c.navy,
   },
   customInput: {
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderRadius: spacing.radiusCard,
     marginHorizontal: spacing.screenHPad,
     paddingVertical: 14,
     paddingHorizontal: spacing.screenHPad,
     fontSize: 16,
     fontFamily: 'Inter_400Regular',
-    color: colors.navy,
+    color: c.navy,
     ...shadows.sm,
   },
   customLabel: {
     fontSize: 12,
     fontWeight: '600',
     fontFamily: 'Inter_600SemiBold',
-    color: colors.gray,
+    color: c.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     paddingHorizontal: spacing.screenHPad,

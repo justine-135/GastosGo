@@ -5,9 +5,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { getDb } from '../../src/db';
 import { loadSettings, IncomeMode } from '../../src/db/settings';
-import { colors } from '../../src/theme/colors';
-import { styles } from '../../src/screens/tabs/settings.styles';
-import { useAppearance } from '../../src/theme';
+import { useThemeColors, useAppearance } from '../../src/theme';
+import { createStyles } from '../../src/screens/tabs/settings.styles';
 
 const INCOME_MODE_LABELS: Record<IncomeMode, string> = {
   salary: 'Salary',
@@ -26,11 +25,13 @@ interface SettingsRow {
 }
 
 function ListRow({ row }: { row: SettingsRow }) {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   return (
     <Pressable
       style={({ pressed }) => [
         styles.row,
-        pressed && { backgroundColor: colors.grayLight },
+        pressed && { backgroundColor: c.grayLight },
       ]}
       onPress={() => router.push(row.route as any)}
     >
@@ -41,19 +42,21 @@ function ListRow({ row }: { row: SettingsRow }) {
         <Text style={styles.rowTitle}>{row.title}</Text>
         {row.subtitle ? <Text style={styles.rowSubtitle}>{row.subtitle}</Text> : null}
       </View>
-      <Feather name="chevron-right" size={14} color={colors.gray2} />
+      <Feather name="chevron-right" size={14} color={c.gray2} />
     </Pressable>
   );
 }
 
 function UpcomingRow({ icon, iconBg, title }: { icon: string; iconBg: string; title: string }) {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   return (
     <View style={styles.row}>
       <View style={[styles.iconSlot, { backgroundColor: iconBg }]}>
-        <Feather name={icon as any} size={18} color={colors.gray} />
+        <Feather name={icon as any} size={18} color={c.gray} />
       </View>
       <View style={styles.rowBody}>
-        <Text style={[styles.rowTitle, { color: colors.gray }]}>{title}</Text>
+        <Text style={[styles.rowTitle, { color: c.gray }]}>{title}</Text>
       </View>
       <View style={styles.soonBadge}>
         <Text style={styles.soonBadgeText}>SOON</Text>
@@ -69,6 +72,7 @@ function SettingsIOS({
   incomeMode: IncomeMode;
   budgetCycleDay: number;
 }) {
+  const c = useThemeColors();
   const {
     Host,
     Form,
@@ -83,7 +87,7 @@ function SettingsIOS({
   const { appearanceMode, resolvedScheme, setAppearanceMode } = useAppearance();
 
   return (
-    <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }} modifiers={[preferredColorScheme(resolvedScheme)]}>
+    <Host useViewportSizeMeasurement seedColor={c.brand} style={{ flex: 1 }} modifiers={[preferredColorScheme(resolvedScheme)]}>
       <Form modifiers={[navigationTitle('Settings')]}>
         <Section title="Income & Budget">
           <LabeledContent label={
@@ -159,6 +163,8 @@ const APPEARANCE_VALUES = ['Day', 'Moon', 'System'] as const;
 const APPEARANCE_MODES = ['light', 'dark', 'system'] as const;
 
 export default function SettingsScreen() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const SegmentedControl = require('@react-native-segmented-control/segmented-control').default;
   const { appearanceMode, setAppearanceMode } = useAppearance();
   const [incomeMode, setIncomeMode] = useState<IncomeMode>('salary');
@@ -176,8 +182,8 @@ export default function SettingsScreen() {
     {
       icon: 'trending-up',
       sfSymbol: 'arrow.up.right.circle.fill',
-      iconBg: colors.brandBg,
-      iconColor: colors.brand,
+      iconBg: c.brandBg,
+      iconColor: c.brand,
       title: 'Income Mode',
       subtitle: INCOME_MODE_LABELS[incomeMode],
       route: '/settings/income-mode',
@@ -185,8 +191,8 @@ export default function SettingsScreen() {
     {
       icon: 'calendar',
       sfSymbol: 'calendar',
-      iconBg: colors.amberBg,
-      iconColor: colors.amber,
+      iconBg: c.amberBg,
+      iconColor: c.amber,
       title: 'Budget Cycle',
       subtitle: `Day ${budgetCycleDay}`,
       route: '/settings/budget-cycle',
@@ -196,8 +202,8 @@ export default function SettingsScreen() {
   const recurringRow: SettingsRow = {
     icon: 'repeat',
     sfSymbol: 'repeat',
-    iconBg: colors.greenBg,
-    iconColor: colors.green,
+    iconBg: c.greenBg,
+    iconColor: c.green,
     title: 'Recurring Rules',
     subtitle: '',
     route: '/recurring-rules',
@@ -206,8 +212,8 @@ export default function SettingsScreen() {
   const resetCycleRow: SettingsRow = {
     icon: 'refresh-cw',
     sfSymbol: 'arrow.clockwise',
-    iconBg: colors.amberBg,
-    iconColor: colors.amber,
+    iconBg: c.amberBg,
+    iconColor: c.amber,
     title: 'Reset Current Cycle',
     subtitle: '',
     route: '/settings/reset-cycle',
@@ -216,8 +222,8 @@ export default function SettingsScreen() {
   const dataRow: SettingsRow = {
     icon: 'trash-2',
     sfSymbol: 'trash.fill',
-    iconBg: colors.redBg,
-    iconColor: colors.red,
+    iconBg: c.redBg,
+    iconColor: c.red,
     title: 'Recently Deleted',
     subtitle: '',
     route: '/settings/recently-deleted',
@@ -248,7 +254,7 @@ export default function SettingsScreen() {
             values={APPEARANCE_VALUES}
             selectedIndex={APPEARANCE_MODES.indexOf(appearanceMode)}
             onChange={(event: any) => setAppearanceMode(APPEARANCE_MODES[event.nativeEvent.selectedSegmentIndex])}
-            tintColor={colors.brand}
+            tintColor={c.brand}
           />
         </View>
       </View>
@@ -264,17 +270,17 @@ export default function SettingsScreen() {
 
       <Text style={styles.sectionLabel}>Upcoming</Text>
       <View style={styles.card}>
-        <UpcomingRow icon="lock" iconBg={colors.grayLight} title="PIN & Biometric Lock" />
+        <UpcomingRow icon="lock" iconBg={c.grayLight} title="PIN & Biometric Lock" />
       </View>
 
       <View style={styles.footer}>
         <LinearGradient
-          colors={[colors.brand, colors.brandSoft]}
+          colors={[c.brand, c.brandSoft]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.footerLogo}
         >
-          <Feather name="trending-up" size={22} color={colors.card} />
+          <Feather name="trending-up" size={22} color={c.card} />
         </LinearGradient>
         <Text style={styles.footerAppName}>GastosGo</Text>
         <Text style={styles.footerVersion}>Version 0.1.0</Text>
