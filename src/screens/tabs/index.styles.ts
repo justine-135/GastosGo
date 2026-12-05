@@ -118,7 +118,6 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
     height: 180,
     borderRadius: 90,
     borderWidth: 24,
-    borderColor: colors.green,
     opacity: 0.08,
   },
   capHeader: {

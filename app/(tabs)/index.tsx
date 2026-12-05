@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Platform, PlatformColor, Pressable, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Alert, Animated, Easing, Platform, PlatformColor, Pressable, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import {
@@ -79,10 +79,11 @@ function useEnterAnimation(delay: number) {
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
+    const curve = Easing.bezier(0.23, 1, 0.32, 1);
     Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 500, delay, useNativeDriver: true }),
-      Animated.timing(translateY, { toValue: 0, duration: 500, delay, useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 1, duration: 500, delay, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 300, delay, easing: curve, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 300, delay, easing: curve, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1, duration: 300, delay, easing: curve, useNativeDriver: true }),
     ]).start();
   }, [delay, opacity, translateY, scale]);
 
@@ -169,7 +170,7 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
 
       {spendable !== null && (
         <Animated.View style={[styles.capCard, capAnim]}>
-          <View style={styles.capArc} />
+          <View style={[styles.capArc, { borderColor: barFillColor }]} />
 
           <View style={styles.capHeader}>
             <View>
