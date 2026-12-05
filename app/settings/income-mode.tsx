@@ -15,8 +15,8 @@ const MODES: { key: IncomeMode; label: string; description: string }[] = [
 ];
 
 export default function IncomeModeScreen() {
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [selectedMode, setSelectedMode] = useState<IncomeMode>('salary');
 
   useFocusEffect(
@@ -43,7 +43,7 @@ export default function IncomeModeScreen() {
           values={MODES.map((m) => m.label)}
           selectedIndex={selectedIndex}
           onChange={(event) => { Haptics.selectionAsync(); handleSelect(event.nativeEvent.selectedSegmentIndex); }}
-          tintColor={c.brand}
+          tintColor={colors.brand}
         />
         <Text style={styles.modeDescription}>{selectedDescription}</Text>
       </ScrollView>

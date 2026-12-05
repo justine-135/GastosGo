@@ -2,12 +2,12 @@ import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../theme/colors';
 import { shadows } from '../theme/shadows';
 
-export const createStyles = (c: ThemeColors) => StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   handle: {
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: c.gray2,
+    backgroundColor: colors.gray2,
     alignSelf: 'center',
     marginTop: 10,
   },
@@ -22,7 +22,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     flex: 1,
     fontSize: 20,
     fontWeight: '700',
-    color: c.navy,
+    color: colors.navy,
   },
   sheetContent: {
     paddingHorizontal: 20,
@@ -34,13 +34,13 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: c.gray,
+    color: colors.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.52,
     marginBottom: 6,
   },
   inputWrap: {
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
     borderRadius: 10,
     paddingVertical: 14,
     paddingHorizontal: 16,
@@ -48,21 +48,21 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   inputWrapFocused: {
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     borderWidth: 2,
-    borderColor: c.brand,
+    borderColor: colors.brand,
   },
   amountPrefix: {
     fontSize: 20,
     fontWeight: '300',
-    color: c.gray,
+    color: colors.gray,
     marginRight: 4,
   },
   amountInput: {
     flex: 1,
     fontSize: 20,
     fontWeight: '500',
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ['tabular-nums'],
     padding: 0,
   },
@@ -70,15 +70,15 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '500',
-    color: c.navy,
+    color: colors.navy,
   },
   categoryPlaceholder: {
     flex: 1,
     fontSize: 16,
-    color: c.gray2,
+    color: colors.gray2,
   },
   segmentContainer: {
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
     borderRadius: 10,
     padding: 2,
     flexDirection: 'row',
@@ -91,28 +91,28 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     borderRadius: 8,
   },
   segmentActive: {
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     ...shadows.sm,
   },
   segmentText: {
     fontSize: 13,
     fontWeight: '500',
-    color: c.gray,
+    color: colors.gray,
   },
   segmentTextActive: {
     fontSize: 13,
     fontWeight: '600',
-    color: c.navy,
+    color: colors.navy,
   },
   dateText: {
     fontSize: 16,
     fontWeight: '500',
-    color: c.navy,
+    color: colors.navy,
   },
   notesInput: {
     flex: 1,
     fontSize: 16,
-    color: c.navy,
+    color: colors.navy,
     padding: 0,
   },
   saveButton: {
@@ -153,7 +153,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     flex: 1,
     fontSize: 20,
     fontWeight: '700',
-    color: c.navy,
+    color: colors.navy,
     marginLeft: 10,
   },
   categoryPickerList: {
@@ -162,7 +162,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   categoryPickerSeparator: {
     height: 1,
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
   },
   categoryPickerRow: {
     flexDirection: 'row',
@@ -184,6 +184,6 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '500',
-    color: c.navy,
+    color: colors.navy,
   },
 });

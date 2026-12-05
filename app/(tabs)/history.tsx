@@ -16,8 +16,8 @@ import { createStyles } from '../../src/screens/tabs/history.styles';
 type SectionData = { title: string; data: ExpenseRow[] };
 
 export default function HistoryScreen() {
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [sections, setSections] = useState<SectionData[]>([]);
   const [categoriesById, setCategoriesById] = useState<Record<string, CategoryRow>>({});
 
@@ -127,7 +127,7 @@ export default function HistoryScreen() {
             </List>
             <Toolbar.Content>
               <ToolbarItem placement="topBarTrailing">
-                <Button systemImage="plus" label="Add Expense" onPress={() => router.push('/add-expense')} modifiers={[tint(c.brand)]} />
+                <Button systemImage="plus" label="Add Expense" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
               </ToolbarItem>
             </Toolbar.Content>
           </Toolbar>

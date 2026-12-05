@@ -3,10 +3,10 @@ import { ThemeColors } from '../../theme/colors';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 
-export const createStyles = (c: ThemeColors) => StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: c.bg,
+    backgroundColor: colors.bg,
   },
   scrollContent: {
     paddingTop: spacing.navBarHeight + 16,
@@ -15,12 +15,12 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   infoText: {
     fontSize: 13,
     fontFamily: 'Inter_400Regular',
-    color: c.gray,
+    color: colors.gray,
     paddingVertical: 16,
     paddingHorizontal: spacing.screenHPad,
   },
   card: {
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     borderRadius: spacing.radiusCard,
     marginHorizontal: spacing.screenHPad,
     marginBottom: 16,
@@ -34,7 +34,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     paddingHorizontal: spacing.screenHPad,
     gap: 12,
     borderTopWidth: 0.5,
-    borderTopColor: c.sep,
+    borderTopColor: colors.sep,
   },
   expenseRowFirst: {
     borderTopWidth: 0,
@@ -46,19 +46,19 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     fontSize: 15,
     fontWeight: '500',
     fontFamily: 'Inter_500Medium',
-    color: c.navy,
+    color: colors.navy,
   },
   expenseMeta: {
     fontSize: 13,
     fontFamily: 'Inter_400Regular',
-    color: c.gray,
+    color: colors.gray,
     marginTop: 1,
   },
   expenseAmount: {
     fontSize: 15,
     fontWeight: '600',
     fontFamily: 'Inter_600SemiBold',
-    color: c.gray,
+    color: colors.gray,
     fontVariant: ['tabular-nums'],
   },
   actions: {
@@ -68,31 +68,31 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   restoreButton: {
     paddingVertical: 7,
     paddingHorizontal: 13,
-    backgroundColor: c.brandBg,
+    backgroundColor: colors.brandBg,
     borderRadius: spacing.radiusIconSm,
   },
   restoreLabel: {
     fontSize: 13,
     fontWeight: '600',
     fontFamily: 'Inter_600SemiBold',
-    color: c.brand,
+    color: colors.brand,
   },
   deleteButton: {
     paddingVertical: 7,
     paddingHorizontal: 13,
-    backgroundColor: c.redBg,
+    backgroundColor: colors.redBg,
     borderRadius: spacing.radiusIconSm,
   },
   deleteLabel: {
     fontSize: 13,
     fontWeight: '600',
     fontFamily: 'Inter_600SemiBold',
-    color: c.red,
+    color: colors.red,
   },
   emptyText: {
     fontSize: 14,
     fontFamily: 'Inter_400Regular',
-    color: c.gray,
+    color: colors.gray,
     textAlign: 'center',
     paddingVertical: 40,
     paddingHorizontal: spacing.screenHPad,

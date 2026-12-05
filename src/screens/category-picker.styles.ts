@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../theme/colors';
 
-export const createStyles = (c: ThemeColors) => StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: c.bg,
+    backgroundColor: colors.bg,
   },
   list: {
     paddingHorizontal: 16,
@@ -31,16 +31,16 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '500',
-    color: c.navy,
+    color: colors.navy,
   },
   checkmark: {
     fontSize: 16,
     fontWeight: '600',
-    color: c.brand,
+    color: colors.brand,
   },
   separator: {
     height: 1,
-    backgroundColor: c.sep,
+    backgroundColor: colors.sep,
     marginLeft: 52,
   },
 });

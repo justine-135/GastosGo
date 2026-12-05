@@ -37,10 +37,10 @@ function TabItem({
   isActive: boolean;
   onPress: () => void;
 }) {
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const scale = useRef(new Animated.Value(1)).current;
-  const iconColor = isActive ? c.brand : c.gray2;
+  const iconColor = isActive ? colors.brand : colors.gray2;
 
   function handlePressIn() {
     Animated.timing(scale, { toValue: 0.9, duration: 100, useNativeDriver: true }).start();
@@ -84,8 +84,8 @@ function TabItem({
 }
 
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
 
   function isRouteActive(routeName: string) {
     return state.routes[state.index].name === routeName;

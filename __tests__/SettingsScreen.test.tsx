@@ -135,6 +135,13 @@ describe('SettingsScreen', () => {
     expect(moonSegment.props.accessibilityState.selected).toBe(true);
   });
 
+  it('selecting System calls setAppearanceMode with system', async () => {
+    const { getByTestId } = await render(<SettingsScreen />);
+
+    await fireEvent.press(getByTestId('segment-System'));
+    expect(mockSetAppearanceMode).toHaveBeenCalledWith('system');
+  });
+
   it('navigates to correct route on row press', async () => {
     const { getByText } = await render(<SettingsScreen />);
 

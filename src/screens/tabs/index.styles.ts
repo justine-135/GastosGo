@@ -2,10 +2,10 @@ import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/colors';
 import { shadows, spacing } from '../../theme';
 
-export const createStyles = (c: ThemeColors) => StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: c.bg,
+    backgroundColor: colors.bg,
   },
   scrollContent: {
     paddingTop: spacing.navBarHeight + 16,
@@ -14,7 +14,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   largeTitle: {
     fontSize: 28,
     fontWeight: '800',
-    color: c.navy,
+    color: colors.navy,
     letterSpacing: -1,
     marginHorizontal: 20,
     marginBottom: 16,
@@ -24,7 +24,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     marginTop: 0,
     marginHorizontal: 20,
     borderRadius: 24,
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     padding: 24,
     overflow: 'hidden',
     ...shadows.md,
@@ -51,7 +51,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   gapLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: c.gray,
+    color: colors.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -76,7 +76,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   gapDescription: {
     fontSize: 13,
-    color: c.gray,
+    color: colors.gray,
     marginTop: 6,
   },
   detailRows: {
@@ -88,16 +88,16 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 7,
     borderTopWidth: 0.5,
-    borderTopColor: c.sep,
+    borderTopColor: colors.sep,
   },
   detailLabel: {
     fontSize: 13,
-    color: c.gray,
+    color: colors.gray,
   },
   detailValue: {
     fontSize: 14,
     fontWeight: '600',
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ['tabular-nums'],
   },
 
@@ -105,7 +105,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     marginTop: 14,
     marginHorizontal: 20,
     borderRadius: 16,
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     padding: 20,
     overflow: 'hidden',
     ...shadows.sm,
@@ -118,7 +118,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     height: 180,
     borderRadius: 90,
     borderWidth: 24,
-    borderColor: c.green,
+    borderColor: colors.green,
     opacity: 0.08,
   },
   capHeader: {
@@ -130,13 +130,13 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   capCardLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: c.gray,
+    color: colors.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   capSubLabel: {
     fontSize: 12,
-    color: c.gray,
+    color: colors.gray,
     marginTop: 2,
   },
   capAmountBlock: {
@@ -145,18 +145,18 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   capAmount: {
     fontSize: 24,
     fontWeight: '800',
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ['tabular-nums'],
   },
   capOfLabel: {
     fontSize: 12,
-    color: c.gray,
+    color: colors.gray,
     marginTop: 2,
   },
   progressTrack: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
     overflow: 'hidden',
     marginBottom: 12,
   },
@@ -169,7 +169,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 7,
     borderTopWidth: 0.5,
-    borderTopColor: c.sep,
+    borderTopColor: colors.sep,
   },
   catRowFirst: {
     borderTopWidth: 0,
@@ -181,14 +181,14 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   catName: {
     fontSize: 13,
     fontWeight: '500',
-    color: c.navy,
+    color: colors.navy,
     width: 72,
   },
   catBarTrack: {
     flex: 1,
     height: 4,
     borderRadius: 2,
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
     overflow: 'hidden',
     marginHorizontal: 8,
   },
@@ -199,7 +199,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   catRemaining: {
     fontSize: 13,
     fontWeight: '600',
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ['tabular-nums'],
     minWidth: 64,
     textAlign: 'right',
@@ -209,7 +209,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     marginTop: 14,
     marginHorizontal: 20,
     borderRadius: 16,
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     padding: 20,
     ...shadows.sm,
   },
@@ -222,12 +222,12 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   billsHeaderTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: c.navy,
+    color: colors.navy,
   },
   billsSeeAll: {
     fontSize: 13,
     fontWeight: '600',
-    color: c.brand,
+    color: colors.brand,
   },
   billsEmpty: {
     paddingVertical: 20,
@@ -240,12 +240,12 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   billsEmptyText: {
     fontSize: 15,
     fontWeight: '600',
-    color: c.navy,
+    color: colors.navy,
     marginBottom: 2,
   },
   billsEmptyMeta: {
     fontSize: 13,
-    color: c.gray,
+    color: colors.gray,
   },
   billRow: {
     flexDirection: 'row',
@@ -254,7 +254,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   billRowSep: {
     borderTopWidth: 0.5,
-    borderTopColor: c.sep,
+    borderTopColor: colors.sep,
   },
   billIcon: {
     width: 40,
@@ -270,7 +270,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   billName: {
     fontSize: 14,
     fontWeight: '500',
-    color: c.navy,
+    color: colors.navy,
   },
   billMeta: {
     flexDirection: 'row',
@@ -283,7 +283,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     fontWeight: '500',
   },
   missedBadge: {
-    backgroundColor: c.redBg,
+    backgroundColor: colors.redBg,
     borderRadius: 100,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -291,12 +291,12 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   missedBadgeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: c.red,
+    color: colors.red,
   },
   billAmount: {
     fontSize: 14,
     fontWeight: '600',
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ['tabular-nums'],
     marginRight: 10,
   },
@@ -305,7 +305,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     gap: 6,
   },
   billPayButton: {
-    backgroundColor: c.brand,
+    backgroundColor: colors.brand,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -316,7 +316,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     color: '#fff',
   },
   billSkipButton: {
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -324,13 +324,13 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   billSkipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: c.gray,
+    color: colors.gray,
   },
 
   recentHeader: {
     fontSize: 20,
     fontWeight: '700',
-    color: c.navy,
+    color: colors.navy,
     paddingTop: 20,
     paddingHorizontal: 20,
     paddingBottom: 12,
@@ -338,7 +338,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   recentCard: {
     marginHorizontal: 20,
     borderRadius: 16,
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     overflow: 'hidden',
     ...shadows.sm,
   },
@@ -352,12 +352,12 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: c.navy,
+    color: colors.navy,
     marginTop: 12,
   },
   emptyMeta: {
     fontSize: 14,
-    color: c.gray,
+    color: colors.gray,
     marginTop: 4,
   },
   expenseRow: {
@@ -368,7 +368,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   expenseRowSep: {
     borderBottomWidth: 0.5,
-    borderBottomColor: c.sep,
+    borderBottomColor: colors.sep,
   },
   expenseIcon: {
     width: 40,
@@ -387,17 +387,17 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   expenseName: {
     fontSize: 15,
     fontWeight: '500',
-    color: c.navy,
+    color: colors.navy,
   },
   expenseMeta: {
     fontSize: 12,
-    color: c.gray,
+    color: colors.gray,
     marginTop: 2,
   },
   expenseAmount: {
     fontSize: 15,
     fontWeight: '600',
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ['tabular-nums'],
   },
 

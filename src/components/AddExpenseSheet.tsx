@@ -163,8 +163,8 @@ function AddExpenseSheetAndroid() {
   const Haptics = require('expo-haptics');
   const { createStyles } = require('../screens/add-expense.styles');
 
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const router = useRouter();
   const saveScale = useRef(new Animated.Value(1)).current;
 
@@ -232,7 +232,7 @@ function AddExpenseSheetAndroid() {
                   style={styles.amountInput}
                   keyboardType="numeric"
                   placeholder="0"
-                  placeholderTextColor={c.gray2}
+                  placeholderTextColor={colors.gray2}
                   value={amountText}
                   onChangeText={setAmountText}
                   onFocus={() => setAmountFocused(true)}
@@ -248,7 +248,7 @@ function AddExpenseSheetAndroid() {
                 ) : (
                   <Text style={styles.categoryPlaceholder}>Select category</Text>
                 )}
-                <Feather name="chevron-right" size={16} color={c.gray} />
+                <Feather name="chevron-right" size={16} color={colors.gray} />
               </Pressable>
             </View>
             <View style={styles.fieldGroup}>
@@ -257,7 +257,7 @@ function AddExpenseSheetAndroid() {
                 values={PAYMENT_METHODS}
                 selectedIndex={PAYMENT_METHODS.indexOf(paymentMethod)}
                 onChange={(event: any) => { Haptics.selectionAsync(); setPaymentMethod(PAYMENT_METHODS[event.nativeEvent.selectedSegmentIndex]); }}
-                tintColor={c.brand}
+                tintColor={colors.brand}
               />
             </View>
             <View style={styles.fieldGroup}>
@@ -282,7 +282,7 @@ function AddExpenseSheetAndroid() {
                 <TextInput
                   style={styles.notesInput}
                   placeholder="Optional"
-                  placeholderTextColor={c.gray2}
+                  placeholderTextColor={colors.gray2}
                   value={notes}
                   onChangeText={setNotes}
                   onFocus={() => setNotesFocused(true)}
@@ -328,7 +328,7 @@ function AddExpenseSheetAndroid() {
                       <Text style={styles.categoryPickerEmoji}>{category.icon}</Text>
                     </View>
                     <Text style={styles.categoryPickerName}>{category.name}</Text>
-                    {selected && <Feather name="check" size={16} color={c.brand} />}
+                    {selected && <Feather name="check" size={16} color={colors.brand} />}
                   </Pressable>
                 </View>
               );

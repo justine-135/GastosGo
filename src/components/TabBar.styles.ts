@@ -2,13 +2,13 @@ import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../theme/colors';
 import { shadows, spacing } from '../theme';
 
-export const createStyles = (c: ThemeColors) => StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     height: spacing.tabBarHeight,
     flexDirection: 'row',
     alignItems: 'center',
     borderTopWidth: 0.5,
-    borderTopColor: c.sep,
+    borderTopColor: colors.sep,
     overflow: 'hidden',
   },
   blurFill: {
@@ -23,10 +23,10 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     paddingBottom: 8,
   },
   tabLabel: {
-    color: c.gray2,
+    color: colors.gray2,
   },
   tabLabelActive: {
-    color: c.brand,
+    color: colors.brand,
   },
   fabSlot: {
     width: 72,

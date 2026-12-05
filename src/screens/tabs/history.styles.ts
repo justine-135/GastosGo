@@ -2,7 +2,7 @@ import { Platform, StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/colors';
 import { spacing } from '../../theme';
 
-export const createStyles = (c: ThemeColors) => {
+export const createStyles = (colors: ThemeColors) => {
   const shadowSm = Platform.OS === 'ios'
     ? { shadowColor: '#000', shadowOpacity: 0.07, shadowRadius: 10, shadowOffset: { width: 0, height: 2 } }
     : { elevation: 2 };
@@ -10,7 +10,7 @@ export const createStyles = (c: ThemeColors) => {
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: c.bg,
+      backgroundColor: colors.bg,
     },
     listContent: {
       paddingTop: spacing.navBarHeight + 16,
@@ -23,13 +23,13 @@ export const createStyles = (c: ThemeColors) => {
       fontSize: 28,
       fontWeight: '800',
       fontFamily: 'Inter_800ExtraBold',
-      color: c.navy,
+      color: colors.navy,
       letterSpacing: -1,
     },
     monthLabel: {
       fontSize: 13,
       fontFamily: 'Inter_400Regular',
-      color: c.gray,
+      color: colors.gray,
       marginTop: 2,
     },
     sectionHeader: {
@@ -39,17 +39,17 @@ export const createStyles = (c: ThemeColors) => {
       paddingTop: 20,
       paddingBottom: 8,
       paddingHorizontal: 20,
-      backgroundColor: c.bg,
+      backgroundColor: colors.bg,
     },
     sectionHeaderText: {
       fontSize: 13,
       fontWeight: '600',
       fontFamily: 'Inter_600SemiBold',
-      color: c.gray,
+      color: colors.gray,
       letterSpacing: 0.52,
     },
     dayTotalPill: {
-      backgroundColor: c.grayLight,
+      backgroundColor: colors.grayLight,
       borderRadius: 100,
       paddingVertical: 4,
       paddingHorizontal: 10,
@@ -58,11 +58,11 @@ export const createStyles = (c: ThemeColors) => {
       fontSize: 13,
       fontWeight: '600',
       fontFamily: 'Inter_600SemiBold',
-      color: c.navy,
+      color: colors.navy,
       fontVariant: ['tabular-nums'],
     },
     cardWrapper: {
-      backgroundColor: c.card,
+      backgroundColor: colors.card,
       marginHorizontal: 20,
       marginBottom: 0,
       ...shadowSm,
@@ -88,7 +88,7 @@ export const createStyles = (c: ThemeColors) => {
       marginBottom: 8,
     },
     rowPressed: {
-      backgroundColor: c.grayLight,
+      backgroundColor: colors.grayLight,
     },
     categoryIcon: {
       width: 40,
@@ -107,19 +107,19 @@ export const createStyles = (c: ThemeColors) => {
       fontSize: 15,
       fontWeight: '500',
       fontFamily: 'Inter_500Medium',
-      color: c.navy,
+      color: colors.navy,
     },
     meta: {
       fontSize: 12,
       fontFamily: 'Inter_400Regular',
-      color: c.gray,
+      color: colors.gray,
       marginTop: 2,
     },
     amount: {
       fontSize: 15,
       fontWeight: '600',
       fontFamily: 'Inter_600SemiBold',
-      color: c.navy,
+      color: colors.navy,
       fontVariant: ['tabular-nums'],
     },
     emptyContainer: {
@@ -135,13 +135,13 @@ export const createStyles = (c: ThemeColors) => {
       fontSize: 18,
       fontWeight: '700',
       fontFamily: 'Inter_700Bold',
-      color: c.navy,
+      color: colors.navy,
       marginBottom: 4,
     },
     emptySub: {
       fontSize: 14,
       fontFamily: 'Inter_400Regular',
-      color: c.gray,
+      color: colors.gray,
       lineHeight: 22,
     },
   });

@@ -6,13 +6,13 @@ import { Feather } from '@expo/vector-icons';
 import { useThemeColors } from '../../src/theme';
 
 function HeaderPlusButton() {
-  const c = useThemeColors();
+  const colors = useThemeColors();
   return (
     <Pressable
       onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push('/add-expense'); }}
       hitSlop={8}
     >
-      <Feather name="plus" size={24} color={c.brand} />
+      <Feather name="plus" size={24} color={colors.brand} />
     </Pressable>
   );
 }

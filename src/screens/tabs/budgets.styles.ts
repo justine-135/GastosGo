@@ -2,10 +2,10 @@ import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/colors';
 import { shadows, spacing } from '../../theme';
 
-export const createStyles = (c: ThemeColors) => StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: c.bg,
+    backgroundColor: colors.bg,
   },
   scrollContent: {
     paddingTop: spacing.navBarHeight + 16,
@@ -14,13 +14,13 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   largeTitle: {
     fontSize: 28,
     fontWeight: '800',
-    color: c.navy,
+    color: colors.navy,
     letterSpacing: -1,
     marginHorizontal: spacing.screenHPad,
   },
   monthLabel: {
     fontSize: 13,
-    color: c.gray,
+    color: colors.gray,
     marginHorizontal: spacing.screenHPad,
     marginTop: 2,
     marginBottom: 8,
@@ -31,7 +31,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     borderRadius: spacing.radiusCard,
     padding: 16,
     paddingHorizontal: 20,
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     overflow: 'hidden',
     ...shadows.sm,
   },
@@ -43,7 +43,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     height: 180,
     borderRadius: 90,
     borderWidth: 22,
-    borderColor: c.brand,
+    borderColor: colors.brand,
     opacity: 0.09,
   },
   summaryColumns: {
@@ -54,7 +54,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   summaryColLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: c.gray,
+    color: colors.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 4,
@@ -62,16 +62,16 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   summaryAmount: {
     fontSize: 26,
     fontWeight: '800',
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ['tabular-nums'],
   },
   summaryAmountOver: {
-    color: c.red,
+    color: colors.red,
   },
   summaryProgressTrack: {
     height: 6,
     borderRadius: spacing.radiusPill,
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
     overflow: 'hidden',
   },
   summaryProgressFill: {
@@ -89,23 +89,23 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   cycleLabel: {
     flex: 1,
     fontSize: 13,
-    color: c.gray,
+    color: colors.gray,
   },
   cycleDayButton: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: c.brandBg,
+    backgroundColor: colors.brandBg,
   },
   cycleDayText: {
     fontSize: 13,
     fontWeight: '600',
-    color: c.brand,
+    color: colors.brand,
   },
   rowsCard: {
     marginHorizontal: spacing.screenHPad,
     borderRadius: spacing.radiusCard,
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     overflow: 'hidden',
     ...shadows.sm,
   },
@@ -117,7 +117,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   rowSeparator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: c.sep,
+    backgroundColor: colors.sep,
     marginLeft: 20 + 36 + 12,
   },
   iconBox: {
@@ -143,11 +143,11 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: c.navy,
+    color: colors.navy,
   },
   usedPercent: {
     fontSize: 13,
-    color: c.gray,
+    color: colors.gray,
     marginLeft: 6,
   },
   rowRight: {
@@ -157,18 +157,18 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   spentAmount: {
     fontSize: 15,
     fontWeight: '700',
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ['tabular-nums'],
   },
   ofAmount: {
     fontSize: 12,
-    color: c.gray,
+    color: colors.gray,
     fontVariant: ['tabular-nums'],
   },
   rowProgressTrack: {
     height: 6,
     borderRadius: spacing.radiusPill,
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
     overflow: 'hidden',
     marginTop: 6,
   },
@@ -178,14 +178,14 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   helperText: {
     fontSize: 13,
-    color: c.gray,
+    color: colors.gray,
     textAlign: 'center',
     marginVertical: 12,
   },
   empty: {
     marginTop: 64,
     textAlign: 'center',
-    color: c.gray,
+    color: colors.gray,
     fontSize: 15,
   },
 });

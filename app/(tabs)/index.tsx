@@ -96,32 +96,32 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
   onMarkAsPaid: (ruleId: string) => void;
   onSkip: (ruleId: string) => void;
 }) {
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const { gap, income, totalExpenses, spendable, cap, categories, expenses, categoriesById, upcomingRules } = homeData;
   const isOnTrack = gap.onTrack;
-  const heroColor = isOnTrack ? c.green : c.red;
-  const ringColor = isOnTrack ? c.green : c.red;
+  const heroColor = isOnTrack ? colors.green : colors.red;
+  const ringColor = isOnTrack ? colors.green : colors.red;
 
   const budgetedCategories = categories.filter(c => c.monthly_budget > 0);
   const categoryStatuses = budgetedSpent(expenses, categories);
   const recentExpenses = expenses.slice(0, 5);
   const spentSoFar = cap - (spendable ?? 0);
   const capPct = cap > 0 ? Math.min(1, spentSoFar / cap) : 0;
-  const barFillColor = capPct >= 1 ? c.red : capPct >= 0.75 ? c.amber : c.green;
+  const barFillColor = capPct >= 1 ? colors.red : capPct >= 0.75 ? colors.amber : colors.green;
 
   const gapAnim = useEnterAnimation(60);
   const capAnim = useEnterAnimation(120);
   const billsAnim = useEnterAnimation(180);
 
   function dueLabel(nextDueDate: string): { text: string; color: string } {
-    if (nextDueDate < today) return { text: 'Overdue', color: c.red };
-    if (nextDueDate === today) return { text: 'Due today', color: c.amber };
+    if (nextDueDate < today) return { text: 'Overdue', color: colors.red };
+    if (nextDueDate === today) return { text: 'Due today', color: colors.amber };
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const tomorrowStr = tomorrow.toISOString().slice(0, 10);
-    if (nextDueDate === tomorrowStr) return { text: 'Tomorrow', color: c.navy };
-    return { text: fmtDate(nextDueDate, today), color: c.gray };
+    if (nextDueDate === tomorrowStr) return { text: 'Tomorrow', color: colors.navy };
+    return { text: fmtDate(nextDueDate, today), color: colors.gray };
   }
 
   return (
@@ -140,8 +140,8 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
           {gap.gap < 0 ? '−' : ''}{fmtPeso(Math.abs(gap.gap))}
         </Text>
 
-        <View style={[styles.statusPill, { backgroundColor: isOnTrack ? c.greenBg : c.redBg }]}>
-          <Text style={[styles.statusPillText, { color: isOnTrack ? c.green : c.red }]}>
+        <View style={[styles.statusPill, { backgroundColor: isOnTrack ? colors.greenBg : colors.redBg }]}>
+          <Text style={[styles.statusPillText, { color: isOnTrack ? colors.green : colors.red }]}>
             {isOnTrack ? '✓ On Track' : '⚠ At Risk'}
           </Text>
         </View>
@@ -189,13 +189,13 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
             const spent = statusEntry?.spent ?? 0;
             const remaining = category.monthly_budget - spent;
             const catPct = category.monthly_budget > 0 ? Math.min(1, spent / category.monthly_budget) : 0;
-            const catFill = catPct >= 1 ? c.red : catPct >= 0.75 ? c.amber : c.green;
+            const catFill = catPct >= 1 ? colors.red : catPct >= 0.75 ? colors.amber : colors.green;
             return (
               <View key={category.id} style={[styles.catRow, index === 0 && styles.catRowFirst]}>
                 <Text style={styles.catEmoji}>{category.icon}</Text>
                 <Text style={styles.catName}>{category.name}</Text>
                 <ProgressBar pct={catPct} color={catFill} trackStyle={styles.catBarTrack} fillStyle={styles.catBarFill} />
-                <Text style={[styles.catRemaining, remaining < 0 && { color: c.red }]}>
+                <Text style={[styles.catRemaining, remaining < 0 && { color: colors.red }]}>
                   {fmtPeso(remaining)}
                 </Text>
               </View>
@@ -301,29 +301,29 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
   onMarkAsPaid: (ruleId: string) => void;
   onSkip: (ruleId: string) => void;
 }) {
-  const c = useThemeColors();
+  const colors = useThemeColors();
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pendingExpense = homeData.expenses.find(e => e.id === pendingDeleteId) ?? null;
 
   const { gap, income, totalExpenses, spendable, cap, categories, expenses, categoriesById, upcomingRules } = homeData;
   const isOnTrack = gap.onTrack;
-  const statusColor = isOnTrack ? c.green : c.red;
+  const statusColor = isOnTrack ? colors.green : colors.red;
 
   const budgetedCategories = categories.filter(cat => cat.monthly_budget > 0);
   const categoryStatuses = budgetedSpent(expenses, categories);
   const recentExpenses = expenses.slice(0, 5);
   const spentSoFar = cap - (spendable ?? 0);
   const capPct = cap > 0 ? Math.min(1, spentSoFar / cap) : 0;
-  const capBarColor = capPct >= 1 ? c.red : capPct >= 0.75 ? c.amber : c.green;
+  const capBarColor = capPct >= 1 ? colors.red : capPct >= 0.75 ? colors.amber : colors.green;
 
   function dueLabel(nextDueDate: string): { text: string; color: string } {
-    if (nextDueDate < today) return { text: 'Overdue', color: c.red };
-    if (nextDueDate === today) return { text: 'Due today', color: c.amber };
+    if (nextDueDate < today) return { text: 'Overdue', color: colors.red };
+    if (nextDueDate === today) return { text: 'Due today', color: colors.amber };
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const tomorrowStr = tomorrow.toISOString().slice(0, 10);
-    if (nextDueDate === tomorrowStr) return { text: 'Tomorrow', color: c.navy };
-    return { text: fmtDate(nextDueDate, today), color: c.gray };
+    if (nextDueDate === tomorrowStr) return { text: 'Tomorrow', color: colors.navy };
+    return { text: fmtDate(nextDueDate, today), color: colors.gray };
   }
 
   return (
@@ -404,13 +404,13 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                   const spent = statusEntry?.spent ?? 0;
                   const remaining = category.monthly_budget - spent;
                   const catPct = category.monthly_budget > 0 ? Math.min(1, spent / category.monthly_budget) : 0;
-                  const catFill = catPct >= 1 ? c.red : catPct >= 0.75 ? c.amber : c.green;
+                  const catFill = catPct >= 1 ? colors.red : catPct >= 0.75 ? colors.amber : colors.green;
                   return (
                     <VStack key={category.id} alignment="leading" spacing={4} modifiers={[listRowSeparator('hidden')]}>
                       <HStack alignment="center" spacing={6}>
                         <SwiftText modifiers={[font({ size: 15 })]}>{category.icon}</SwiftText>
                         <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 13, weight: 'medium' }), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{category.name}</SwiftText>
-                        <SwiftText modifiers={[foregroundStyle(remaining < 0 ? c.red : PlatformColor('label') as any), font({ size: 13, weight: 'semibold' })]}>
+                        <SwiftText modifiers={[foregroundStyle(remaining < 0 ? colors.red : PlatformColor('label') as any), font({ size: 13, weight: 'semibold' })]}>
                           {fmtPeso(remaining)}
                         </SwiftText>
                       </HStack>
@@ -429,7 +429,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                   <Button
                     label="See All"
                     onPress={() => router.push('/recurring-rules')}
-                    modifiers={[buttonStyle('borderless'), tint(c.brand)]}
+                    modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
                   />
                 </HStack>
               }
@@ -455,7 +455,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                         <HStack spacing={6}>
                           <SwiftText modifiers={[foregroundStyle(due.color), font({ size: 12, weight: 'medium' })]}>{due.text}</SwiftText>
                           {missedCount > 0 && (
-                            <SwiftText modifiers={[foregroundStyle(c.red), font({ size: 10, weight: 'bold' })]}>
+                            <SwiftText modifiers={[foregroundStyle(colors.red), font({ size: 10, weight: 'bold' })]}>
                               {missedCount} missed
                             </SwiftText>
                           )}
@@ -465,7 +465,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                       <Button
                         label="Pay"
                         onPress={() => onMarkAsPaid(rule.id)}
-                        modifiers={[buttonStyle('bordered'), tint(c.brand)]}
+                        modifiers={[buttonStyle('bordered'), tint(colors.brand)]}
                       />
                       <Button
                         label="Skip"
@@ -487,7 +487,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                     <Button
                       label="See All"
                       onPress={() => router.push('/history')}
-                      modifiers={[buttonStyle('borderless'), tint(c.brand)]}
+                      modifiers={[buttonStyle('borderless'), tint(colors.brand)]}
                     />
                   )}
                 </HStack>
@@ -538,7 +538,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                 systemImage="plus"
                 label="Add Expense"
                 onPress={() => router.push('/add-expense')}
-                modifiers={[tint(c.brand)]}
+                modifiers={[tint(colors.brand)]}
               />
             </ToolbarItem>
           </Toolbar.Content>
@@ -549,8 +549,8 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
 }
 
 export default function HomeScreen() {
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [homeData, setHomeData] = useState<HomeData | null>(null);
 
   const reload = useCallback(() => {

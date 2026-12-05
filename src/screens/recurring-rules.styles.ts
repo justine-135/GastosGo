@@ -2,10 +2,10 @@ import { StyleSheet } from "react-native";
 import { ThemeColors } from "../theme/colors";
 import { shadows } from "../theme";
 
-export const createStyles = (c: ThemeColors) => StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: c.bg,
+    backgroundColor: colors.bg,
   },
   scrollContent: {
     paddingTop: 20,
@@ -14,7 +14,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   ruleCard: {
     marginHorizontal: 20,
     borderRadius: 16,
-    backgroundColor: c.card,
+    backgroundColor: colors.card,
     overflow: "hidden",
     ...shadows.sm,
   },
@@ -26,7 +26,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   ruleRowSep: {
     borderBottomWidth: 0.5,
-    borderBottomColor: c.sep,
+    borderBottomColor: colors.sep,
   },
   ruleIcon: {
     width: 40,
@@ -45,11 +45,11 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   ruleName: {
     fontSize: 15,
     fontWeight: "500",
-    color: c.navy,
+    color: colors.navy,
   },
   ruleMeta: {
     fontSize: 12,
-    color: c.gray,
+    color: colors.gray,
     marginTop: 2,
   },
   ruleRight: {
@@ -58,16 +58,16 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   ruleAmount: {
     fontSize: 15,
     fontWeight: "600",
-    color: c.navy,
+    color: colors.navy,
     fontVariant: ["tabular-nums"],
   },
   ruleDueDate: {
     fontSize: 12,
-    color: c.gray,
+    color: colors.gray,
     marginTop: 2,
   },
   inactiveBadge: {
-    backgroundColor: c.grayLight,
+    backgroundColor: colors.grayLight,
     borderRadius: 100,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -76,7 +76,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   inactiveBadgeText: {
     fontSize: 10,
     fontWeight: "600",
-    color: c.gray,
+    color: colors.gray,
     textTransform: "uppercase",
   },
   fab: {
@@ -86,7 +86,7 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: c.brand,
+    backgroundColor: colors.brand,
     alignItems: "center",
     justifyContent: "center",
     ...shadows.fab,
@@ -101,16 +101,16 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: c.navy,
+    color: colors.navy,
     marginTop: 12,
   },
   emptyMeta: {
     fontSize: 14,
-    color: c.gray,
+    color: colors.gray,
     marginTop: 4,
   },
   headerActionText: {
-    color: c.brand,
+    color: colors.brand,
     fontSize: 17,
     fontWeight: '600',
   },

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, PlatformColor, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { Host, Form, Section, Button, ProgressView, NavigationStack, Toolbar, ToolbarItem, HStack, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
@@ -28,10 +28,10 @@ function ProgressBar({ pct, color, trackStyle, fillStyle }: { pct: number; color
   );
 }
 
-function progressColor(ratio: number, c: ReturnType<typeof useThemeColors>): string {
-  if (ratio > 0.85) return c.red;
-  if (ratio > 0.6) return c.amber;
-  return c.green;
+function progressColor(ratio: number, colors: ReturnType<typeof useThemeColors>): string {
+  if (ratio > 0.85) return colors.red;
+  if (ratio > 0.6) return colors.amber;
+  return colors.green;
 }
 
 function currentMonthLabel(): string {
@@ -39,8 +39,8 @@ function currentMonthLabel(): string {
 }
 
 export default function BudgetsScreen() {
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [categories, setCategories] = useState<CategoryRow[]>([]);
   const [statusById, setStatusById] = useState<Record<string, CategoryBudgetStatus>>({});
   const [cap, setCap] = useState(0);
@@ -88,7 +88,7 @@ export default function BudgetsScreen() {
               </Text>
             </View>
           </View>
-          <ProgressBar pct={summaryRatio} color={progressColor(summaryRatio, c)} trackStyle={styles.summaryProgressTrack} fillStyle={styles.summaryProgressFill} />
+          <ProgressBar pct={summaryRatio} color={progressColor(summaryRatio, colors)} trackStyle={styles.summaryProgressTrack} fillStyle={styles.summaryProgressFill} />
         </View>
 
         <TouchableOpacity style={styles.cycleRow} onPress={() => router.push('/settings/budget-cycle')}>
@@ -126,7 +126,7 @@ export default function BudgetsScreen() {
                         {hasLimit && <Text style={styles.usedPercent}>{usedPct}% used</Text>}
                       </View>
                       {hasLimit && (
-                        <ProgressBar pct={fillRatio} color={progressColor(fillRatio, c)} trackStyle={styles.rowProgressTrack} fillStyle={styles.rowProgressFill} />
+                        <ProgressBar pct={fillRatio} color={progressColor(fillRatio, colors)} trackStyle={styles.rowProgressTrack} fillStyle={styles.rowProgressFill} />
                       )}
                     </View>
                     <View style={styles.rowRight}>
@@ -156,7 +156,7 @@ export default function BudgetsScreen() {
               </SwiftText>
               <ProgressView
                 value={summaryRatio}
-                modifiers={[tint(progressColor(summaryRatio, c)), frame({ maxWidth: Infinity })]}
+                modifiers={[tint(progressColor(summaryRatio, colors)), frame({ maxWidth: Infinity })]}
               >
                 <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ textStyle: 'caption' })]}>
                   {fmtPeso(totalSpent)} of {fmtPeso(cap)}
@@ -166,7 +166,7 @@ export default function BudgetsScreen() {
 
             <Section title="Budget Cycle">
               <Button
-                label={`Start Day · ${cycleStartDay}`}
+                label={`Start Day Â· ${cycleStartDay}`}
                 onPress={() => router.push('/settings/budget-cycle')}
                 modifiers={[foregroundStyle(PlatformColor('label') as any)]}
               />
@@ -210,7 +210,7 @@ export default function BudgetsScreen() {
                         {hasLimit && (
                           <ProgressView
                             value={fillRatio}
-                            modifiers={[tint(progressColor(fillRatio, c)), frame({ maxWidth: Infinity })]}
+                            modifiers={[tint(progressColor(fillRatio, colors)), frame({ maxWidth: Infinity })]}
                           />
                         )}
                       </VStack>
@@ -222,7 +222,7 @@ export default function BudgetsScreen() {
           </Form>
           <Toolbar.Content>
             <ToolbarItem placement="topBarTrailing">
-              <Button systemImage="plus" label="Add Expense" onPress={() => router.push('/add-expense')} modifiers={[tint(c.brand)]} />
+              <Button systemImage="plus" label="Add Expense" onPress={() => router.push('/add-expense')} modifiers={[tint(colors.brand)]} />
             </ToolbarItem>
           </Toolbar.Content>
         </Toolbar>

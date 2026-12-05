@@ -16,8 +16,8 @@ function frequencyLabel(rule: RecurringRuleRow): string {
 }
 
 export default function RecurringRulesScreen() {
-  const c = useThemeColors();
-  const styles = createStyles(c);
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [rules, setRules] = useState<RecurringRuleRow[]>([]);
   const [categoriesById, setCategoriesById] = useState<Record<string, CategoryRow>>({});
 
