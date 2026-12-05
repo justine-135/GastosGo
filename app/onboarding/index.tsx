@@ -6,7 +6,7 @@ import { Feather } from '@expo/vector-icons';
 import { getDb } from '../../src/db';
 import { saveSettings, IncomeMode } from '../../src/db/settings';
 import { styles } from '../../src/screens/onboarding/index.styles';
-import { colors } from '../../src/theme/colors';
+import { lightColors as colors } from '../../src/theme/colors';
 
 const MODES: { key: IncomeMode; label: string; description: string; icon: string; iconBg: string }[] = [
   { key: 'salary', label: 'Salary', description: 'Fixed monthly income', icon: 'dollar-sign', iconBg: colors.brandBg },
