@@ -76,19 +76,25 @@ export default function BudgetsScreen() {
 
         <View style={styles.summaryCard}>
           <View style={styles.summaryRing} />
-          <View style={styles.summaryColumns}>
-            <View>
-              <Text style={styles.summaryColLabel}>Total Cap</Text>
-              <Text style={styles.summaryAmount}>{fmtPeso(cap)}</Text>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.summaryColLabel}>Spent</Text>
-              <Text style={[styles.summaryAmount, totalSpent > cap && cap > 0 ? styles.summaryAmountOver : undefined]}>
-                {fmtPeso(totalSpent)}
+          <View style={styles.summaryHeaderRow}>
+            <Text style={styles.summaryLabel}>OVERVIEW</Text>
+            {cap > 0 && (
+              <Text style={styles.summaryHeaderMeta}>
+                <Text style={styles.summaryHeaderMetaValue}>{fmtPeso(cap)}</Text>
+                {' cap'}
               </Text>
-            </View>
+            )}
           </View>
-          <ProgressBar pct={summaryRatio} color={progressColor(summaryRatio, colors)} trackStyle={styles.summaryProgressTrack} fillStyle={styles.summaryProgressFill} />
+
+          <Text style={[styles.summaryAmount, totalSpent > cap && cap > 0 ? styles.summaryAmountOver : undefined]}>
+            {fmtPeso(totalSpent)}
+          </Text>
+          <Text style={styles.summarySubLabel}>spent this cycle</Text>
+
+          <View style={styles.summaryBarRow}>
+            <ProgressBar pct={summaryRatio} color={progressColor(summaryRatio, colors)} trackStyle={styles.summaryProgressTrack} fillStyle={styles.summaryProgressFill} />
+            <Text style={styles.summaryBarPct}>{Math.round(summaryRatio * 100)}%</Text>
+          </View>
         </View>
 
         <TouchableOpacity style={styles.cycleRow} onPress={() => router.push('/settings/budget-cycle')}>
@@ -151,15 +157,32 @@ export default function BudgetsScreen() {
         <Toolbar>
           <Form modifiers={[navigationTitle('Budgets')]}>
             <Section title="Overview">
-              <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ textStyle: 'caption' })]}>
-                {currentMonthLabel()}
-              </SwiftText>
+              <HStack alignment="center" spacing={0}>
+                <VStack alignment="leading" spacing={2} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
+                  <SwiftText modifiers={[foregroundStyle(totalSpent > cap && cap > 0 ? progressColor(summaryRatio, colors) : (PlatformColor('label') as any)), font({ size: 30, weight: 'heavy' })]}>
+                    {fmtPeso(totalSpent)}
+                  </SwiftText>
+                  <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>
+                    spent this cycle
+                  </SwiftText>
+                </VStack>
+                {cap > 0 && (
+                  <VStack alignment="trailing" spacing={2}>
+                    <SwiftText modifiers={[foregroundStyle(PlatformColor('label') as any), font({ size: 13, weight: 'medium' })]}>
+                      {fmtPeso(cap)}
+                    </SwiftText>
+                    <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 11 })]}>
+                      cap
+                    </SwiftText>
+                  </VStack>
+                )}
+              </HStack>
               <ProgressView
                 value={summaryRatio}
                 modifiers={[tint(progressColor(summaryRatio, colors)), frame({ maxWidth: Infinity })]}
               >
                 <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ textStyle: 'caption' })]}>
-                  {fmtPeso(totalSpent)} of {fmtPeso(cap)}
+                  {currentMonthLabel()}
                 </SwiftText>
               </ProgressView>
             </Section>

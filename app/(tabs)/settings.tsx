@@ -114,8 +114,8 @@ function SettingsIOS({
             onSelectionChange={setAppearanceMode}
             modifiers={[pickerStyle('segmented')]}
           >
-            <SwiftText modifiers={[tag('light')]}>Day</SwiftText>
-            <SwiftText modifiers={[tag('dark')]}>Moon</SwiftText>
+            <SwiftText modifiers={[tag('light')]}>Light</SwiftText>
+            <SwiftText modifiers={[tag('dark')]}>Dark</SwiftText>
             <SwiftText modifiers={[tag('system')]}>System</SwiftText>
           </Picker>
         </Section>
@@ -159,7 +159,7 @@ function SettingsIOS({
   );
 }
 
-const APPEARANCE_VALUES = ['Day', 'Moon', 'System'] as const;
+const APPEARANCE_VALUES = ['Light', 'Dark', 'System'] as const;
 const APPEARANCE_MODES = ['light', 'dark', 'system'] as const;
 
 export default function SettingsScreen() {

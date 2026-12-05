@@ -46,29 +46,58 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.brand,
     opacity: 0.09,
   },
-  summaryColumns: {
+  summaryHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    alignItems: 'center',
+    marginBottom: 10,
   },
-  summaryColLabel: {
-    fontSize: 13,
+  summaryLabel: {
+    fontSize: 11,
     fontWeight: '600',
     color: colors.gray,
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
-    marginBottom: 4,
+    letterSpacing: 0.6,
+  },
+  summaryHeaderMeta: {
+    fontSize: 12,
+    color: colors.gray,
+  },
+  summaryHeaderMetaValue: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: colors.navy,
   },
   summaryAmount: {
-    fontSize: 26,
+    fontSize: 32,
     fontWeight: '800',
     color: colors.navy,
     fontVariant: ['tabular-nums'],
+    letterSpacing: -1.5,
   },
   summaryAmountOver: {
     color: colors.red,
   },
+  summarySubLabel: {
+    fontSize: 13,
+    color: colors.gray,
+    marginTop: 2,
+    marginBottom: 12,
+  },
+  summaryBarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  summaryBarPct: {
+    fontSize: 12,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    minWidth: 36,
+    textAlign: 'right',
+  },
   summaryProgressTrack: {
+    flex: 1,
     height: 6,
     borderRadius: spacing.radiusPill,
     backgroundColor: colors.grayLight,
