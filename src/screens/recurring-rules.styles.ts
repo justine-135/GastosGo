@@ -1,10 +1,11 @@
 import { StyleSheet } from "react-native";
-import { colors, shadows, spacing } from "../theme";
+import { ThemeColors } from "../theme/colors";
+import { shadows } from "../theme";
 
-export const styles = StyleSheet.create({
+export const createStyles = (c: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: c.bg,
   },
   scrollContent: {
     paddingTop: 20,
@@ -13,7 +14,7 @@ export const styles = StyleSheet.create({
   ruleCard: {
     marginHorizontal: 20,
     borderRadius: 16,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     overflow: "hidden",
     ...shadows.sm,
   },
@@ -25,7 +26,7 @@ export const styles = StyleSheet.create({
   },
   ruleRowSep: {
     borderBottomWidth: 0.5,
-    borderBottomColor: colors.sep,
+    borderBottomColor: c.sep,
   },
   ruleIcon: {
     width: 40,
@@ -44,11 +45,11 @@ export const styles = StyleSheet.create({
   ruleName: {
     fontSize: 15,
     fontWeight: "500",
-    color: colors.navy,
+    color: c.navy,
   },
   ruleMeta: {
     fontSize: 12,
-    color: colors.gray,
+    color: c.gray,
     marginTop: 2,
   },
   ruleRight: {
@@ -57,16 +58,16 @@ export const styles = StyleSheet.create({
   ruleAmount: {
     fontSize: 15,
     fontWeight: "600",
-    color: colors.navy,
+    color: c.navy,
     fontVariant: ["tabular-nums"],
   },
   ruleDueDate: {
     fontSize: 12,
-    color: colors.gray,
+    color: c.gray,
     marginTop: 2,
   },
   inactiveBadge: {
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
     borderRadius: 100,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -75,7 +76,7 @@ export const styles = StyleSheet.create({
   inactiveBadgeText: {
     fontSize: 10,
     fontWeight: "600",
-    color: colors.gray,
+    color: c.gray,
     textTransform: "uppercase",
   },
   fab: {
@@ -85,7 +86,7 @@ export const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.brand,
+    backgroundColor: c.brand,
     alignItems: "center",
     justifyContent: "center",
     ...shadows.fab,
@@ -100,12 +101,12 @@ export const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: colors.navy,
+    color: c.navy,
     marginTop: 12,
   },
   emptyMeta: {
     fontSize: 14,
-    color: colors.gray,
+    color: c.gray,
     marginTop: 4,
   },
   headerActionText: {

@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
-import { Stack, useLocalSearchParams, router } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import { ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { useLocalSearchParams, router } from 'expo-router';
 import { getDb } from '../src/db';
 import { listCategories, updateCategoryBudget } from '../src/db/categories';
-import { colors } from '../src/theme';
-import { styles } from '../src/screens/budget-edit.styles';
+import { NavBar } from '../src/components/NavBar';
+import { useThemeColors } from '../src/theme';
+import { createStyles } from '../src/screens/budget-edit.styles';
 
 export default function BudgetEditScreen() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
   const db = getDb();
   const category = listCategories(db).find((c) => c.id === categoryId);
@@ -32,14 +34,12 @@ export default function BudgetEditScreen() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{
-        title: category.name,
-        headerRight: () => (
-          <Pressable onPress={handleSave} hitSlop={8}>
-            <Text style={styles.headerActionText}>Save</Text>
-          </Pressable>
-        ),
-      }} />
+      <NavBar
+        title={category.name}
+        onBack={() => router.back()}
+        rightLabel="Save"
+        onRight={handleSave}
+      />
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <Text style={styles.fieldLabel}>Category Name</Text>
         <View style={[styles.nameWrap, nameFocused && styles.nameWrapFocused]}>
@@ -61,7 +61,7 @@ export default function BudgetEditScreen() {
             onChangeText={setLimitInput}
             keyboardType="numeric"
             placeholder="0"
-            placeholderTextColor={colors.gray2}
+            placeholderTextColor={c.gray2}
           />
         </View>
         <Text style={styles.limitHint}>Leave empty for no limit</Text>
@@ -73,7 +73,9 @@ export default function BudgetEditScreen() {
           </View>
           <Switch
             value={carryoverEnabled}
-            onValueChange={(value) => { Haptics.selectionAsync(); setCarryoverEnabled(value); }}
+            onValueChange={setCarryoverEnabled}
+            trackColor={{ false: c.gray2, true: c.green }}
+            thumbColor={c.card}
           />
         </View>
       </ScrollView>

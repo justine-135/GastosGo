@@ -4,9 +4,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getDb } from '../src/db';
 import { listCategories } from '../src/db/categories';
 import { callback } from '../src/lib/categoryPickerBridge';
-import { styles } from '../src/screens/category-picker.styles';
+import { createStyles } from '../src/screens/category-picker.styles';
+import { useThemeColors } from '../src/theme';
 
 export default function CategoryPickerScreen() {
+  const styles = createStyles(useThemeColors());
   const router = useRouter();
   const { currentCategoryId } = useLocalSearchParams<{ currentCategoryId?: string }>();
   const categories = useMemo(() => listCategories(getDb()), []);
