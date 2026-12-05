@@ -3,8 +3,8 @@ import { Alert, Platform, PlatformColor, Pressable, SectionList, Text, View } fr
 import { useFocusEffect, router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Host, List, Section, SwipeActions, Button, ContextMenu, NavigationStack, Toolbar, ToolbarItem, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
-import { navigationTitle, foregroundStyle, font, frame, tint } from '@expo/ui/swift-ui/modifiers';
-import { useThemeColors } from '../../src/theme';
+import { navigationTitle, foregroundStyle, font, frame, tint, preferredColorScheme } from '@expo/ui/swift-ui/modifiers';
+import { useThemeColors, useAppearance } from '../../src/theme';
 import { getDb } from '../../src/db';
 import { listExpenses, softDeleteExpense, ExpenseRow } from '../../src/db/expenses';
 import { listCategories, CategoryRow } from '../../src/db/categories';
@@ -17,6 +17,7 @@ type SectionData = { title: string; data: ExpenseRow[] };
 
 export default function HistoryScreen() {
   const colors = useThemeColors();
+  const { resolvedScheme } = useAppearance();
   const styles = createStyles(colors);
   const [sections, setSections] = useState<SectionData[]>([]);
   const [categoriesById, setCategoriesById] = useState<Record<string, CategoryRow>>({});
@@ -56,7 +57,7 @@ export default function HistoryScreen() {
 
   if (Platform.OS === 'ios') {
     return (
-      <Host style={{ flex: 1 }} useViewportSizeMeasurement>
+      <Host style={{ flex: 1 }} useViewportSizeMeasurement modifiers={[preferredColorScheme(resolvedScheme)]}>
         <NavigationStack>
           <Toolbar>
             <List modifiers={[navigationTitle('History')]}>

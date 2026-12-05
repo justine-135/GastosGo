@@ -32,7 +32,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   function setAppearanceMode(mode: AppearanceMode) {
     saveSettings(getDb(), { appearanceMode: mode });
     setAppearanceModeState(mode);
-    Appearance.setColorScheme(mode === 'system' ? null : mode);
+    Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
   }
 
   return (
