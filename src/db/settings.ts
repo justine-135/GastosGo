@@ -1,6 +1,7 @@
 import { DbDriver } from './driver';
 
 export type IncomeMode = 'salary' | 'mixed' | 'target';
+export type AppearanceMode = 'light' | 'dark' | 'system';
 
 export interface AppSettings {
   incomeMode: IncomeMode;
@@ -9,6 +10,7 @@ export interface AppSettings {
   expectedSavings: number;
   savingsTarget: number;
   budgetCycleDay: number;
+  appearanceMode: AppearanceMode;
 }
 
 const DEFAULTS: AppSettings = {
@@ -18,6 +20,7 @@ const DEFAULTS: AppSettings = {
   expectedSavings: 0,
   savingsTarget: 0,
   budgetCycleDay: 1,
+  appearanceMode: 'system',
 };
 
 function get(db: DbDriver, key: string): string | undefined {
@@ -36,6 +39,7 @@ export function loadSettings(db: DbDriver): AppSettings {
     expectedSavings: Number(get(db, 'expectedSavings') ?? DEFAULTS.expectedSavings),
     savingsTarget: Number(get(db, 'savingsTarget') ?? DEFAULTS.savingsTarget),
     budgetCycleDay: Number(get(db, 'budgetCycleDay') ?? DEFAULTS.budgetCycleDay),
+    appearanceMode: (get(db, 'appearanceMode') as AppearanceMode | undefined) ?? DEFAULTS.appearanceMode,
   };
 }
 
