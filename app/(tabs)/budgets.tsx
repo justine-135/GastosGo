@@ -2,14 +2,14 @@
 import { Animated, Platform, PlatformColor, ScrollView, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { Host, Form, Section, Button, ProgressView, NavigationStack, Toolbar, ToolbarItem, HStack, VStack, Text as SwiftText } from '@expo/ui/swift-ui';
-import { tint, foregroundStyle, font, frame, listRowSeparator, navigationTitle } from '@expo/ui/swift-ui/modifiers';
+import { tint, foregroundStyle, font, frame, listRowSeparator, navigationTitle, preferredColorScheme } from '@expo/ui/swift-ui/modifiers';
 import { getDb } from '../../src/db';
 import { listCategories, CategoryRow } from '../../src/db/categories';
 import { listExpenses } from '../../src/db/expenses';
 import { loadSettings } from '../../src/db/settings';
 import { spendingCap, budgetedSpent, CategoryBudgetStatus } from '../../src/utils/computeSpendingCap';
 import { fmtPeso } from '../../src/utils/fmtPeso';
-import { useThemeColors } from '../../src/theme';
+import { useThemeColors, useAppearance } from '../../src/theme';
 import { createStyles } from '../../src/screens/tabs/budgets.styles';
 
 function ProgressBar({ pct, color, trackStyle, fillStyle }: { pct: number; color: string; trackStyle: ViewStyle; fillStyle: ViewStyle }) {
@@ -40,6 +40,7 @@ function currentMonthLabel(): string {
 
 export default function BudgetsScreen() {
   const colors = useThemeColors();
+  const { resolvedScheme } = useAppearance();
   const styles = createStyles(colors);
   const [categories, setCategories] = useState<CategoryRow[]>([]);
   const [statusById, setStatusById] = useState<Record<string, CategoryBudgetStatus>>({});
@@ -152,7 +153,7 @@ export default function BudgetsScreen() {
   }
 
   return (
-    <Host style={{ flex: 1 }} useViewportSizeMeasurement>
+    <Host style={{ flex: 1 }} useViewportSizeMeasurement modifiers={[preferredColorScheme(resolvedScheme)]}>
       <NavigationStack>
         <Toolbar>
           <Form modifiers={[navigationTitle('Budgets')]}>

@@ -59,6 +59,7 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => ({
   buttonStyle: () => ({}),
   listRowSeparator: () => ({}),
   tint: () => ({}),
+  preferredColorScheme: () => ({}),
   navigationTitle: () => ({}),
 }));
 
