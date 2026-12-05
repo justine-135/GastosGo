@@ -20,6 +20,24 @@ jest.mock('@expo/vector-icons', () => ({
   },
 }));
 
+jest.mock('expo-symbols', () => ({
+  SymbolView: (props: any) => {
+    const { Text } = require('react-native');
+    return <Text testID={`symbol-${props.name}`}>{props.name}</Text>;
+  },
+}));
+
+jest.mock('../src/theme', () => ({
+  useThemeColors: jest.fn(() => ({
+    brand: '#4F6EF7', gray2: '#D1D5DB', bg: '#F7F7F9', card: '#FFFFFF',
+    navy: '#111827', gray: '#6B7280', sep: 'rgba(0,0,0,0.07)',
+  })),
+  typography: { tabLabel: {} },
+  spacing: { tabBarHeight: 83, screenHPad: 20, radiusCard: 16, radiusSm: 10, radiusPill: 100, radiusGapCard: 24, radiusIcon: 12, radiusIconSm: 10, statusBarHeight: 44, navBarHeight: 96 },
+  shadows: {},
+  colors: {},
+}));
+
 import { TabBar } from '../src/components/TabBar';
 import * as Haptics from 'expo-haptics';
 

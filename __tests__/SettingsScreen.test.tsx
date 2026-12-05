@@ -44,6 +44,7 @@ jest.mock('../src/theme', () => ({
     setAppearanceMode: mockSetAppearanceMode,
     themeColors: {},
   })),
+  useThemeColors: jest.fn(() => ({})),
   colors: {},
 }));
 
