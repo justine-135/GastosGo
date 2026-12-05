@@ -1,11 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { ThemeColors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
-export const styles = StyleSheet.create({
+export const createStyles = (c: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.systemGroupedBg,
+    backgroundColor: c.systemGroupedBg,
   },
   scrollContent: {
     paddingTop: spacing.navBarHeight + 16,
@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '800',
     fontFamily: 'Inter_800ExtraBold',
-    color: colors.navy,
+    color: c.navy,
     paddingHorizontal: spacing.screenHPad,
     paddingBottom: 20,
   },
@@ -23,14 +23,14 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     fontFamily: 'Inter_600SemiBold',
-    color: colors.gray,
+    color: c.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     paddingHorizontal: spacing.screenHPad,
     marginBottom: 8,
   },
   card: {
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderRadius: 12,
     marginHorizontal: spacing.screenHPad,
     marginBottom: 16,
@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
   },
   rowSeparator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.sep,
+    backgroundColor: c.sep,
     marginLeft: spacing.screenHPad + 36 + 14,
   },
   iconSlot: {
@@ -62,25 +62,25 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     fontFamily: 'Inter_500Medium',
-    color: colors.navy,
+    color: c.navy,
   },
   rowSubtitle: {
     fontSize: 13,
     fontFamily: 'Inter_400Regular',
-    color: colors.gray,
+    color: c.gray,
     marginTop: 1,
   },
   soonBadge: {
     borderRadius: spacing.radiusPill,
     paddingVertical: 3,
     paddingHorizontal: 8,
-    backgroundColor: colors.goldBg,
+    backgroundColor: c.goldBg,
   },
   soonBadgeText: {
     fontSize: 11,
     fontWeight: '700',
     fontFamily: 'Inter_700Bold',
-    color: colors.gold,
+    color: c.gold,
   },
   footer: {
     alignItems: 'center',
@@ -98,11 +98,11 @@ export const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '600',
     fontFamily: 'Inter_600SemiBold',
-    color: colors.navy,
+    color: c.navy,
   },
   footerVersion: {
     fontSize: 13,
     fontFamily: 'Inter_400Regular',
-    color: colors.gray,
+    color: c.gray,
   },
 });

@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { colors, shadows, spacing } from '../../theme';
+import { ThemeColors } from '../../theme/colors';
+import { shadows, spacing } from '../../theme';
 
-export const styles = StyleSheet.create({
+export const createStyles = (c: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: c.bg,
   },
   scrollContent: {
     paddingTop: spacing.navBarHeight + 16,
@@ -13,13 +14,13 @@ export const styles = StyleSheet.create({
   largeTitle: {
     fontSize: 28,
     fontWeight: '800',
-    color: colors.navy,
+    color: c.navy,
     letterSpacing: -1,
     marginHorizontal: spacing.screenHPad,
   },
   monthLabel: {
     fontSize: 13,
-    color: colors.gray,
+    color: c.gray,
     marginHorizontal: spacing.screenHPad,
     marginTop: 2,
     marginBottom: 8,
@@ -30,7 +31,7 @@ export const styles = StyleSheet.create({
     borderRadius: spacing.radiusCard,
     padding: 16,
     paddingHorizontal: 20,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     overflow: 'hidden',
     ...shadows.sm,
   },
@@ -42,7 +43,7 @@ export const styles = StyleSheet.create({
     height: 180,
     borderRadius: 90,
     borderWidth: 22,
-    borderColor: colors.brand,
+    borderColor: c.brand,
     opacity: 0.09,
   },
   summaryColumns: {
@@ -53,7 +54,7 @@ export const styles = StyleSheet.create({
   summaryColLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.gray,
+    color: c.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 4,
@@ -61,16 +62,16 @@ export const styles = StyleSheet.create({
   summaryAmount: {
     fontSize: 26,
     fontWeight: '800',
-    color: colors.navy,
+    color: c.navy,
     fontVariant: ['tabular-nums'],
   },
   summaryAmountOver: {
-    color: colors.red,
+    color: c.red,
   },
   summaryProgressTrack: {
     height: 6,
     borderRadius: spacing.radiusPill,
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
     overflow: 'hidden',
   },
   summaryProgressFill: {
@@ -88,23 +89,23 @@ export const styles = StyleSheet.create({
   cycleLabel: {
     flex: 1,
     fontSize: 13,
-    color: colors.gray,
+    color: c.gray,
   },
   cycleDayButton: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: colors.brandBg,
+    backgroundColor: c.brandBg,
   },
   cycleDayText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.brand,
+    color: c.brand,
   },
   rowsCard: {
     marginHorizontal: spacing.screenHPad,
     borderRadius: spacing.radiusCard,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     overflow: 'hidden',
     ...shadows.sm,
   },
@@ -116,7 +117,7 @@ export const styles = StyleSheet.create({
   },
   rowSeparator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.sep,
+    backgroundColor: c.sep,
     marginLeft: 20 + 36 + 12,
   },
   iconBox: {
@@ -142,11 +143,11 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: colors.navy,
+    color: c.navy,
   },
   usedPercent: {
     fontSize: 13,
-    color: colors.gray,
+    color: c.gray,
     marginLeft: 6,
   },
   rowRight: {
@@ -156,18 +157,18 @@ export const styles = StyleSheet.create({
   spentAmount: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.navy,
+    color: c.navy,
     fontVariant: ['tabular-nums'],
   },
   ofAmount: {
     fontSize: 12,
-    color: colors.gray,
+    color: c.gray,
     fontVariant: ['tabular-nums'],
   },
   rowProgressTrack: {
     height: 6,
     borderRadius: spacing.radiusPill,
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
     overflow: 'hidden',
     marginTop: 6,
   },
@@ -177,14 +178,14 @@ export const styles = StyleSheet.create({
   },
   helperText: {
     fontSize: 13,
-    color: colors.gray,
+    color: c.gray,
     textAlign: 'center',
     marginVertical: 12,
   },
   empty: {
     marginTop: 64,
     textAlign: 'center',
-    color: colors.gray,
+    color: c.gray,
     fontSize: 15,
   },
 });
