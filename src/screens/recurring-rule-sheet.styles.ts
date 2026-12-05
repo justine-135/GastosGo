@@ -1,13 +1,13 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { ThemeColors } from '../theme/colors';
 import { shadows } from '../theme/shadows';
 
-export const styles = StyleSheet.create({
+export const createStyles = (c: ThemeColors) => StyleSheet.create({
   handle: {
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.gray2,
+    backgroundColor: c.gray2,
     alignSelf: 'center',
     marginTop: 10,
   },
@@ -22,7 +22,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontSize: 20,
     fontWeight: '700',
-    color: colors.navy,
+    color: c.navy,
   },
   sheetContent: {
     paddingHorizontal: 20,
@@ -34,13 +34,13 @@ export const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.gray,
+    color: c.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.52,
     marginBottom: 6,
   },
   inputWrap: {
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
     borderRadius: 10,
     paddingVertical: 14,
     paddingHorizontal: 16,
@@ -48,21 +48,21 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   inputWrapFocused: {
-    backgroundColor: '#fff',
+    backgroundColor: c.card,
     borderWidth: 2,
-    borderColor: colors.brand,
+    borderColor: c.brand,
   },
   amountPrefix: {
     fontSize: 20,
     fontWeight: '300',
-    color: colors.gray,
+    color: c.gray,
     marginRight: 4,
   },
   amountInput: {
     flex: 1,
     fontSize: 20,
     fontWeight: '500',
-    color: colors.navy,
+    color: c.navy,
     fontVariant: ['tabular-nums'],
     padding: 0,
   },
@@ -70,22 +70,22 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '500',
-    color: colors.navy,
+    color: c.navy,
     padding: 0,
   },
   categoryName: {
     flex: 1,
     fontSize: 16,
     fontWeight: '500',
-    color: colors.navy,
+    color: c.navy,
   },
   categoryPlaceholder: {
     flex: 1,
     fontSize: 16,
-    color: colors.gray2,
+    color: c.gray2,
   },
   segmentContainer: {
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
     borderRadius: 10,
     padding: 2,
     flexDirection: 'row',
@@ -98,18 +98,18 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
   },
   segmentActive: {
-    backgroundColor: '#fff',
+    backgroundColor: c.card,
     ...shadows.sm,
   },
   segmentText: {
     fontSize: 13,
     fontWeight: '500',
-    color: colors.gray,
+    color: c.gray,
   },
   segmentTextActive: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.navy,
+    color: c.navy,
   },
   dayScrollRow: {
     flexDirection: 'row',
@@ -120,17 +120,17 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dayChipActive: {
-    backgroundColor: colors.brand,
+    backgroundColor: c.brand,
   },
   dayChipText: {
     fontSize: 14,
     fontWeight: '500',
-    color: colors.navy,
+    color: c.navy,
   },
   dayChipTextActive: {
     fontSize: 14,
@@ -162,12 +162,12 @@ export const styles = StyleSheet.create({
   dangerText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.red,
+    color: c.red,
   },
   pauseText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.amber,
+    color: c.amber,
   },
   slideViewport: {
     flex: 1,
@@ -190,7 +190,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontSize: 20,
     fontWeight: '700',
-    color: colors.navy,
+    color: c.navy,
     marginLeft: 10,
   },
   categoryPickerList: {
@@ -199,7 +199,7 @@ export const styles = StyleSheet.create({
   },
   categoryPickerSeparator: {
     height: 1,
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
   },
   categoryPickerRow: {
     flexDirection: 'row',
@@ -221,6 +221,6 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '500',
-    color: colors.navy,
+    color: c.navy,
   },
 });

@@ -14,8 +14,8 @@ import { insertExpense } from '../db/expenses';
 import { listCategories } from '../db/categories';
 import { fmtDate } from '../utils/fmtDate';
 import { todayStr } from '../utils/fmtPeso';
-import { colors } from '../theme/colors';
-import { styles } from '../screens/add-expense.styles';
+import { useThemeColors } from '../theme';
+import { createStyles } from '../screens/add-expense.styles';
 import { registerAddExpenseSheet } from '../lib/addExpenseSheet';
 import { notifyExpenseSaved } from '../lib/expenseSavedBridge';
 
@@ -26,6 +26,8 @@ const SCREEN_WIDTH = Dimensions.get('window').width;
 type SheetView = 'form' | 'category-picker';
 
 export function AddExpenseSheet() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const sheetRef = useRef<BottomSheetModal>(null);
   const saveScale = useRef(new Animated.Value(1)).current;
   const slideX = useRef(new Animated.Value(0)).current;
@@ -146,7 +148,7 @@ export function AddExpenseSheet() {
                     style={styles.amountInput}
                     keyboardType="numeric"
                     placeholder="0"
-                    placeholderTextColor={colors.gray2}
+                    placeholderTextColor={c.gray2}
                     value={amountText}
                     onChangeText={setAmountText}
                     onFocus={() => setAmountFocused(true)}
@@ -163,7 +165,7 @@ export function AddExpenseSheet() {
                   ) : (
                     <Text style={styles.categoryPlaceholder}>Select category</Text>
                   )}
-                  <Feather name="chevron-right" size={16} color={colors.gray} />
+                  <Feather name="chevron-right" size={16} color={c.gray} />
                 </Pressable>
               </View>
 
@@ -210,7 +212,7 @@ export function AddExpenseSheet() {
                   <TextInput
                     style={styles.notesInput}
                     placeholder="Optional"
-                    placeholderTextColor={colors.gray2}
+                    placeholderTextColor={c.gray2}
                     value={notes}
                     onChangeText={setNotes}
                     onFocus={() => setNotesFocused(true)}
@@ -254,7 +256,7 @@ export function AddExpenseSheet() {
                         <Text style={styles.categoryPickerEmoji}>{category.icon}</Text>
                       </View>
                       <Text style={styles.categoryPickerName}>{category.name}</Text>
-                      {selected && <Feather name="check" size={16} color={colors.brand} />}
+                      {selected && <Feather name="check" size={16} color={c.brand} />}
                     </Pressable>
                   </View>
                 );

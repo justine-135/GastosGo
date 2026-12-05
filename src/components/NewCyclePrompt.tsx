@@ -3,7 +3,8 @@ import { Modal, View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, P
 import { getDb } from '../db';
 import { saveSettings, IncomeMode } from '../db/settings';
 import { insertCycleSnapshot, InsertCycleSnapshotInput } from '../db/cycleSnapshots';
-import { styles } from './NewCyclePrompt.styles';
+import { createStyles } from './NewCyclePrompt.styles';
+import { useThemeColors } from '../theme';
 
 interface DefaultValues {
   incomeMode: IncomeMode;
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function NewCyclePrompt({ cycleStartDate, defaultValues, onConfirm }: Props) {
+  const styles = createStyles(useThemeColors());
   const [salary, setSalary] = useState(String(defaultValues.monthlySalary));
   const [freelance, setFreelance] = useState(String(defaultValues.freelanceIncome));
   const [expectedSavings, setExpectedSavings] = useState(String(defaultValues.expectedSavings));

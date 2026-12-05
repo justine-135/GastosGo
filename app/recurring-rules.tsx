@@ -8,7 +8,8 @@ import { listCategories, CategoryRow } from '../src/db/categories';
 import { fmtPeso } from '../src/utils/fmtPeso';
 import { NavBar } from '../src/components/NavBar';
 import { RecurringRuleSheet } from '../src/components/RecurringRuleSheet';
-import { styles } from '../src/screens/recurring-rules.styles';
+import { createStyles } from '../src/screens/recurring-rules.styles';
+import { useThemeColors } from '../src/theme';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -18,6 +19,7 @@ function frequencyLabel(rule: RecurringRuleRow): string {
 }
 
 export default function RecurringRulesScreen() {
+  const styles = createStyles(useThemeColors());
   const sheetRef = useRef<BottomSheetModal>(null);
   const [rules, setRules] = useState<RecurringRuleRow[]>([]);
   const [categoriesById, setCategoriesById] = useState<Record<string, CategoryRow>>({});

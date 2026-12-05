@@ -18,8 +18,8 @@ import {
   RecurringRuleRow,
 } from '../db/recurringRules';
 import { listCategories, CategoryRow } from '../db/categories';
-import { colors } from '../theme/colors';
-import { styles } from '../screens/recurring-rule-sheet.styles';
+import { useThemeColors } from '../theme';
+import { createStyles } from '../screens/recurring-rule-sheet.styles';
 
 const PAYMENT_METHODS = ['Cash', 'GCash', 'Card', 'Others'];
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -34,6 +34,8 @@ interface RecurringRuleSheetProps {
 }
 
 export function RecurringRuleSheet({ sheetRef, editRule, onSaved }: RecurringRuleSheetProps) {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const saveScale = useRef(new Animated.Value(1)).current;
   const slideX = useRef(new Animated.Value(0)).current;
 
@@ -184,7 +186,7 @@ export function RecurringRuleSheet({ sheetRef, editRule, onSaved }: RecurringRul
                     <TextInput
                       style={styles.nameInput}
                       placeholder="e.g. Netflix, Electricity"
-                      placeholderTextColor={colors.gray2}
+                      placeholderTextColor={c.gray2}
                       value={ruleName}
                       onChangeText={setRuleName}
                       onFocus={() => setNameFocused(true)}
@@ -201,7 +203,7 @@ export function RecurringRuleSheet({ sheetRef, editRule, onSaved }: RecurringRul
                       style={styles.amountInput}
                       keyboardType="numeric"
                       placeholder="0"
-                      placeholderTextColor={colors.gray2}
+                      placeholderTextColor={c.gray2}
                       value={amountText}
                       onChangeText={setAmountText}
                       onFocus={() => setAmountFocused(true)}
@@ -218,7 +220,7 @@ export function RecurringRuleSheet({ sheetRef, editRule, onSaved }: RecurringRul
                     ) : (
                       <Text style={styles.categoryPlaceholder}>Select category</Text>
                     )}
-                    <Feather name="chevron-right" size={16} color={colors.gray} />
+                    <Feather name="chevron-right" size={16} color={c.gray} />
                   </Pressable>
                 </View>
 
@@ -353,7 +355,7 @@ export function RecurringRuleSheet({ sheetRef, editRule, onSaved }: RecurringRul
                         <Text style={styles.categoryPickerEmoji}>{category.icon}</Text>
                       </View>
                       <Text style={styles.categoryPickerName}>{category.name}</Text>
-                      {selected && <Feather name="check" size={16} color={colors.brand} />}
+                      {selected && <Feather name="check" size={16} color={c.brand} />}
                     </Pressable>
                   </View>
                 );

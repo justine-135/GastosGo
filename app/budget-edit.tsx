@@ -4,10 +4,12 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { getDb } from '../src/db';
 import { listCategories, updateCategoryBudget } from '../src/db/categories';
 import { NavBar } from '../src/components/NavBar';
-import { colors } from '../src/theme';
-import { styles } from '../src/screens/budget-edit.styles';
+import { useThemeColors } from '../src/theme';
+import { createStyles } from '../src/screens/budget-edit.styles';
 
 export default function BudgetEditScreen() {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
   const db = getDb();
   const category = listCategories(db).find((c) => c.id === categoryId);
@@ -59,7 +61,7 @@ export default function BudgetEditScreen() {
             onChangeText={setLimitInput}
             keyboardType="numeric"
             placeholder="0"
-            placeholderTextColor={colors.gray2}
+            placeholderTextColor={c.gray2}
           />
         </View>
         <Text style={styles.limitHint}>Leave empty for no limit</Text>
@@ -72,8 +74,8 @@ export default function BudgetEditScreen() {
           <Switch
             value={carryoverEnabled}
             onValueChange={setCarryoverEnabled}
-            trackColor={{ false: colors.gray2, true: colors.green }}
-            thumbColor={colors.card}
+            trackColor={{ false: c.gray2, true: c.green }}
+            thumbColor={c.card}
           />
         </View>
       </ScrollView>

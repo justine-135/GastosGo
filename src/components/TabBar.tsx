@@ -4,8 +4,8 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { type BottomTabBarProps, type BottomTabViewRoute } from 'expo-router/build/layouts/Tabs';
-import { colors, typography } from '../theme';
-import { styles } from './TabBar.styles';
+import { useThemeColors, typography } from '../theme';
+import { createStyles } from './TabBar.styles';
 import { presentAddExpenseSheet } from '../lib/addExpenseSheet';
 
 const TAB_ROUTES = [
@@ -26,8 +26,10 @@ function TabItem({
   isActive: boolean;
   onPress: () => void;
 }) {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const scale = useRef(new Animated.Value(1)).current;
-  const iconColor = isActive ? colors.brand : colors.gray2;
+  const iconColor = isActive ? c.brand : c.gray2;
 
   function handlePressIn() {
     Animated.timing(scale, { toValue: 0.9, duration: 100, useNativeDriver: true }).start();
@@ -96,6 +98,8 @@ function FabButton() {
 }
 
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const c = useThemeColors();
+  const styles = createStyles(c);
   const leftTabs = TAB_ROUTES.slice(0, 2);
   const rightTabs = TAB_ROUTES.slice(2);
 

@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { colors, shadows, spacing } from '../theme';
+import { ThemeColors } from '../theme/colors';
+import { shadows, spacing } from '../theme';
 
-export const styles = StyleSheet.create({
+export const createStyles = (c: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: c.bg,
   },
   scrollContent: {
     paddingHorizontal: spacing.screenHPad,
@@ -14,35 +15,35 @@ export const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.gray,
+    color: c.gray,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 8,
   },
   nameWrap: {
     borderRadius: spacing.radiusSm,
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
     paddingHorizontal: 16,
     paddingVertical: 14,
     marginBottom: 20,
   },
   nameWrapFocused: {
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderWidth: 2,
-    borderColor: colors.brand,
+    borderColor: c.brand,
     ...shadows.sm,
   },
   nameInput: {
     fontSize: 16,
     fontWeight: '500',
-    color: colors.navy,
+    color: c.navy,
     padding: 0,
   },
   limitRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: spacing.radiusSm,
-    backgroundColor: colors.grayLight,
+    backgroundColor: c.grayLight,
     paddingHorizontal: 16,
     paddingVertical: 14,
     marginBottom: 6,
@@ -50,26 +51,26 @@ export const styles = StyleSheet.create({
   limitPrefix: {
     fontSize: 20,
     fontWeight: '300',
-    color: colors.gray,
+    color: c.gray,
     marginRight: 6,
   },
   limitInput: {
     flex: 1,
     fontSize: 20,
     fontWeight: '500',
-    color: colors.navy,
+    color: c.navy,
     fontVariant: ['tabular-nums'],
     padding: 0,
   },
   limitHint: {
     fontSize: 12,
-    color: colors.gray,
+    color: c.gray,
     marginBottom: 28,
   },
   carryoverCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderRadius: spacing.radiusCard,
     paddingHorizontal: spacing.screenHPad,
     paddingVertical: 16,
@@ -82,11 +83,11 @@ export const styles = StyleSheet.create({
   carryoverTitle: {
     fontSize: 16,
     fontWeight: '500',
-    color: colors.navy,
+    color: c.navy,
   },
   carryoverDesc: {
     fontSize: 13,
-    color: colors.gray,
+    color: c.gray,
     marginTop: 2,
   },
 });
