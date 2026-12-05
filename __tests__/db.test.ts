@@ -5,6 +5,7 @@ import { runMigrations } from '../src/db/migrations';
 import { insertExpense, listExpenses, softDeleteExpense, listDeletedExpenses, restoreExpense } from '../src/db/expenses';
 import { seedDefaultCategories, listCategories } from '../src/db/categories';
 import { isFirstLaunch, markLaunched } from '../src/db/firstLaunch';
+import { loadSettings, saveSettings } from '../src/db/settings';
 import { insertCycleSnapshot, getLatestCycleSnapshot, resetCurrentCycle, getAllCycleSnapshotsForDate } from '../src/db/cycleSnapshots';
 
 describe('SQLite query layer', () => {
@@ -243,6 +244,28 @@ describe('SQLite query layer', () => {
       insertExpense(driver, { amount: 100, categoryId, paymentMethod: 'Cash', date: '2024-01-10' });
       insertExpense(driver, { amount: 200, categoryId, paymentMethod: 'Cash', date: '2024-01-20' });
       expect(listExpenses(driver)).toHaveLength(2);
+    });
+  });
+
+  describe('loadSettings / saveSettings', () => {
+    it('returns appearanceMode: system on a fresh db', () => {
+      const settings = loadSettings(driver);
+      expect(settings.appearanceMode).toBe('system');
+    });
+
+    it('round-trips light, dark, and system', () => {
+      for (const mode of ['light', 'dark', 'system'] as const) {
+        saveSettings(driver, { appearanceMode: mode });
+        expect(loadSettings(driver).appearanceMode).toBe(mode);
+      }
+    });
+
+    it('saving appearanceMode does not corrupt incomeMode and vice versa', () => {
+      saveSettings(driver, { incomeMode: 'mixed' });
+      saveSettings(driver, { appearanceMode: 'dark' });
+      const settings = loadSettings(driver);
+      expect(settings.incomeMode).toBe('mixed');
+      expect(settings.appearanceMode).toBe('dark');
     });
   });
 
