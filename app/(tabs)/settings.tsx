@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { getDb } from '../../src/db';
 import { loadSettings, IncomeMode } from '../../src/db/settings';
-import { useThemeColors } from '../../src/theme';
+import { useThemeColors, useAppearance } from '../../src/theme';
 import { createStyles } from '../../src/screens/tabs/settings.styles';
 
 const INCOME_MODE_LABELS: Record<IncomeMode, string> = {
@@ -81,11 +81,13 @@ function SettingsIOS({
     LabeledContent,
     Text: SwiftText,
     Button,
+    Picker,
   } = require('@expo/ui/swift-ui');
-  const { foregroundStyle, navigationTitle } = require('@expo/ui/swift-ui/modifiers');
+  const { foregroundStyle, navigationTitle, preferredColorScheme, pickerStyle, tag } = require('@expo/ui/swift-ui/modifiers');
+  const { appearanceMode, resolvedScheme, setAppearanceMode } = useAppearance();
 
   return (
-    <Host useViewportSizeMeasurement seedColor={c.brand} style={{ flex: 1 }}>
+    <Host useViewportSizeMeasurement seedColor={c.brand} style={{ flex: 1 }} modifiers={[preferredColorScheme(resolvedScheme)]}>
       <Form modifiers={[navigationTitle('Settings')]}>
         <Section title="Income & Budget">
           <LabeledContent label={
@@ -104,6 +106,18 @@ function SettingsIOS({
               onPress={() => router.push('/settings/budget-cycle' as any)}
             />
           </LabeledContent>
+        </Section>
+
+        <Section title="Appearance">
+          <Picker
+            selection={appearanceMode}
+            onSelectionChange={setAppearanceMode}
+            modifiers={[pickerStyle('segmented')]}
+          >
+            <SwiftText modifiers={[tag('light')]}>Day</SwiftText>
+            <SwiftText modifiers={[tag('dark')]}>Moon</SwiftText>
+            <SwiftText modifiers={[tag('system')]}>System</SwiftText>
+          </Picker>
         </Section>
 
         <Section title="Data">
@@ -145,9 +159,14 @@ function SettingsIOS({
   );
 }
 
+const APPEARANCE_VALUES = ['Day', 'Moon', 'System'] as const;
+const APPEARANCE_MODES = ['light', 'dark', 'system'] as const;
+
 export default function SettingsScreen() {
   const c = useThemeColors();
   const styles = createStyles(c);
+  const SegmentedControl = require('@react-native-segmented-control/segmented-control').default;
+  const { appearanceMode, setAppearanceMode } = useAppearance();
   const [incomeMode, setIncomeMode] = useState<IncomeMode>('salary');
   const [budgetCycleDay, setBudgetCycleDay] = useState(1);
 
@@ -226,6 +245,18 @@ export default function SettingsScreen() {
             <ListRow row={settingsRow} />
           </Fragment>
         ))}
+      </View>
+
+      <Text style={styles.sectionLabel}>Appearance</Text>
+      <View style={styles.card}>
+        <View style={{ padding: 12 }}>
+          <SegmentedControl
+            values={APPEARANCE_VALUES}
+            selectedIndex={APPEARANCE_MODES.indexOf(appearanceMode)}
+            onChange={(event: any) => setAppearanceMode(APPEARANCE_MODES[event.nativeEvent.selectedSegmentIndex])}
+            tintColor={c.brand}
+          />
+        </View>
       </View>
 
       <Text style={styles.sectionLabel}>Data</Text>

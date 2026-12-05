@@ -34,12 +34,47 @@ jest.mock('../src/db/settings', () => ({
   IncomeMode: {},
 }));
 
+const mockSetAppearanceMode = jest.fn();
+let mockAppearanceMode = 'system';
+
+jest.mock('../src/theme', () => ({
+  useAppearance: jest.fn(() => ({
+    appearanceMode: mockAppearanceMode,
+    resolvedScheme: 'light',
+    setAppearanceMode: mockSetAppearanceMode,
+    themeColors: {},
+  })),
+  colors: {},
+}));
+
+jest.mock('@react-native-segmented-control/segmented-control', () => ({
+  default: ({ values, selectedIndex, onChange, testID }: any) => {
+    const { View, Text, Pressable } = require('react-native');
+    return (
+      <View testID={testID ?? 'segmented-control'}>
+        {values.map((value: string, index: number) => (
+          <Pressable
+            key={value}
+            testID={`segment-${value}`}
+            accessibilityState={{ selected: index === selectedIndex }}
+            onPress={() => onChange({ nativeEvent: { selectedSegmentIndex: index } })}
+          >
+            <Text>{value}</Text>
+          </Pressable>
+        ))}
+      </View>
+    );
+  },
+}));
+
 import { Platform } from 'react-native';
 import SettingsScreen from '../app/(tabs)/settings';
 
 describe('SettingsScreen', () => {
   beforeEach(() => {
     mockPush.mockClear();
+    mockSetAppearanceMode.mockClear();
+    mockAppearanceMode = 'system';
     Object.defineProperty(Platform, 'OS', { get: () => 'android' });
   });
 
@@ -73,6 +108,30 @@ describe('SettingsScreen', () => {
 
     expect(getByText('PIN & Biometric Lock')).toBeTruthy();
     expect(getByText('SOON')).toBeTruthy();
+  });
+
+  it('Appearance section renders with Day, Moon, System options', async () => {
+    const { getByText } = await render(<SettingsScreen />);
+
+    expect(getByText('Appearance')).toBeTruthy();
+    expect(getByText('Day')).toBeTruthy();
+    expect(getByText('Moon')).toBeTruthy();
+    expect(getByText('System')).toBeTruthy();
+  });
+
+  it('selecting Moon calls setAppearanceMode with dark', async () => {
+    const { getByTestId } = await render(<SettingsScreen />);
+
+    await fireEvent.press(getByTestId('segment-Moon'));
+    expect(mockSetAppearanceMode).toHaveBeenCalledWith('dark');
+  });
+
+  it('on mount with stored appearanceMode dark, selectedIndex is 1', async () => {
+    mockAppearanceMode = 'dark';
+
+    const { getByTestId } = await render(<SettingsScreen />);
+    const moonSegment = getByTestId('segment-Moon');
+    expect(moonSegment.props.accessibilityState.selected).toBe(true);
   });
 
   it('navigates to correct route on row press', async () => {
