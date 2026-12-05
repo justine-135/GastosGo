@@ -1,4 +1,4 @@
-export { colors, lightColors, darkColors } from './colors';
+export { lightColors, darkColors } from './colors';
 export type { ThemeColors } from './colors';
 export { shadows } from './shadows';
 export { typography } from './typography';

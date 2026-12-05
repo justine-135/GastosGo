@@ -67,4 +67,3 @@ export const darkColors: ThemeColors = {
   sep: 'rgba(255,255,255,0.10)',
 };
 
-export const colors = lightColors;

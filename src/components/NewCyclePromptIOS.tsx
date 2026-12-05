@@ -1,7 +1,7 @@
 ﻿import { BottomSheet, Button, Form, Host, LabeledContent, Section, TextField, useNativeState } from '@expo/ui/swift-ui';
 import { buttonStyle, disabled, tint } from '@expo/ui/swift-ui/modifiers';
 import { IncomeMode } from '../db/settings';
-import { colors } from '../theme/colors';
+import { lightColors } from '../theme/colors';
 
 interface Props {
   salary: string;
@@ -67,7 +67,7 @@ export default function NewCyclePromptIOS({
               onPress={onConfirm}
               modifiers={[
                 buttonStyle('borderedProminent'),
-                tint(colors.brand),
+                tint(lightColors.brand),
                 disabled(!canConfirm),
               ]}
             />
