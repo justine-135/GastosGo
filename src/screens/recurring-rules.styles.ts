@@ -109,4 +109,9 @@ export const createStyles = (c: ThemeColors) => StyleSheet.create({
     color: c.gray,
     marginTop: 4,
   },
+  headerActionText: {
+    color: colors.brand,
+    fontSize: 17,
+    fontWeight: '600',
+  },
 });

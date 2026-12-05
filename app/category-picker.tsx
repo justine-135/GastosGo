@@ -3,7 +3,6 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getDb } from '../src/db';
 import { listCategories } from '../src/db/categories';
-import { NavBar } from '../src/components/NavBar';
 import { callback } from '../src/lib/categoryPickerBridge';
 import { createStyles } from '../src/screens/category-picker.styles';
 import { useThemeColors } from '../src/theme';
@@ -21,7 +20,6 @@ export default function CategoryPickerScreen() {
 
   return (
     <View style={styles.container}>
-      <NavBar title="Category" />
       <FlatList
         data={categories}
         keyExtractor={(category) => category.id}

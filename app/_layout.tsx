@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { Stack, router } from 'expo-router';
+
+import { ActionSheetProvider } from '@expo/react-native-action-sheet';
+import { Stack, ThemeProvider, router } from 'expo-router';
+import { DarkTheme, DefaultTheme } from '@react-navigation/native';
+import { ThemeProvider as AppThemeProvider, useAppearance } from '../src/theme';
 import { useFonts } from 'expo-font';
 import {
   Inter_400Regular,
@@ -10,7 +14,6 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
-import { AppState } from 'react-native';
 import { getDb } from '../src/db';
 import { hasCompletedOnboarding, loadSettings } from '../src/db/settings';
 import { getLatestCycleSnapshot, insertCycleSnapshot, CycleSnapshot } from '../src/db/cycleSnapshots';
@@ -32,7 +35,8 @@ interface CyclePromptData {
   };
 }
 
-export default function RootLayout() {
+function RootLayoutInner() {
+  const { resolvedScheme } = useAppearance();
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -93,28 +97,48 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
+    <ThemeProvider value={resolvedScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ActionSheetProvider>
+      <>
+        <Stack screenOptions={{
+          headerShown: true,
+          headerBlurEffect: 'systemMaterial',
+          headerTransparent: true,
+          headerLargeTitle: false,
+          headerBackTitle: 'Back',
+        }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+          <Stack.Screen name="add-expense" options={{ presentation: 'formSheet', headerShown: false }} />
+          <Stack.Screen name="recurring-rule-form" options={{ presentation: 'formSheet', headerShown: false }} />
+          <Stack.Screen name="category-picker" options={{ title: 'Category' }} />
+          <Stack.Screen name="budget-edit" options={{ title: 'Budget' }} />
+          <Stack.Screen name="settings/income-mode" options={{ title: 'Income Mode' }} />
+          <Stack.Screen name="settings/budget-cycle" options={{ title: 'Budget Cycle' }} />
+          <Stack.Screen name="settings/recently-deleted" options={{ title: 'Recently Deleted' }} />
+          <Stack.Screen name="settings/reset-cycle" options={{ title: 'Reset Current Cycle' }} />
+          <Stack.Screen name="recurring-rules" options={{ title: 'Recurring Rules' }} />
+        </Stack>
+        {cyclePromptData && (
+          <NewCyclePrompt
+            key={cyclePromptData.cycleStartDate}
+            cycleStartDate={cyclePromptData.cycleStartDate}
+            defaultValues={cyclePromptData.defaultValues}
+            onConfirm={() => setCyclePromptData(null)}
+          />
+        )}
+      </>
+    </ActionSheetProvider>
+    </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-        <Stack.Screen name="add-expense" options={{ presentation: 'transparentModal', headerShown: false }} />
-        <Stack.Screen name="category-picker" options={{ headerShown: false }} />
-        <Stack.Screen name="budget-edit" options={{ headerShown: false }} />
-        <Stack.Screen name="settings/income-mode" options={{ headerShown: false }} />
-        <Stack.Screen name="settings/budget-cycle" options={{ headerShown: false }} />
-        <Stack.Screen name="settings/recently-deleted" options={{ headerShown: false }} />
-        <Stack.Screen name="recurring-rules" options={{ headerShown: false }} />
-      </Stack>
-      {cyclePromptData && (
-        <NewCyclePrompt
-          key={cyclePromptData.cycleStartDate}
-          cycleStartDate={cyclePromptData.cycleStartDate}
-          defaultValues={cyclePromptData.defaultValues}
-          onConfirm={() => setCyclePromptData(null)}
-        />
-      )}
-      </BottomSheetModalProvider>
+      <AppThemeProvider>
+        <RootLayoutInner />
+      </AppThemeProvider>
     </GestureHandlerRootView>
   );
 }
