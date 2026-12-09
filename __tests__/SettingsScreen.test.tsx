@@ -70,6 +70,7 @@ jest.mock('@react-native-segmented-control/segmented-control', () => ({
 
 import { Platform } from 'react-native';
 import SettingsScreen from '../app/(tabs)/settings';
+import { loadSettings } from '../src/db/settings';
 
 describe('SettingsScreen', () => {
   beforeEach(() => {
@@ -140,6 +141,41 @@ describe('SettingsScreen', () => {
 
     await fireEvent.press(getByTestId('segment-System'));
     expect(mockSetAppearanceMode).toHaveBeenCalledWith('system');
+  });
+
+  it('selecting Light calls setAppearanceMode with light', async () => {
+    mockAppearanceMode = 'dark';
+    const { getByTestId } = await render(<SettingsScreen />);
+
+    await fireEvent.press(getByTestId('segment-Light'));
+    expect(mockSetAppearanceMode).toHaveBeenCalledWith('light');
+  });
+
+  it('marks only the stored appearance segment as selected', async () => {
+    mockAppearanceMode = 'light';
+    const { getByTestId } = await render(<SettingsScreen />);
+
+    expect(getByTestId('segment-Light').props.accessibilityState.selected).toBe(true);
+    expect(getByTestId('segment-Dark').props.accessibilityState.selected).toBe(false);
+    expect(getByTestId('segment-System').props.accessibilityState.selected).toBe(false);
+  });
+
+  it('renders the footer with app name and version', async () => {
+    const { getByText } = await render(<SettingsScreen />);
+
+    expect(getByText('GastosGo')).toBeTruthy();
+    expect(getByText('Version 0.1.0')).toBeTruthy();
+  });
+
+  it.each([
+    ['mixed', 'Mixed'],
+    ['target', 'Target'],
+  ])('shows %s income mode as %s', async (storedMode, expectedLabel) => {
+    (loadSettings as jest.Mock).mockReturnValueOnce({ incomeMode: storedMode, budgetCycleDay: 1 });
+    const { getByText } = await render(<SettingsScreen />);
+
+    expect(getByText(expectedLabel)).toBeTruthy();
+    expect(getByText('Day 1')).toBeTruthy();
   });
 
   it('navigates to correct route on row press', async () => {
