@@ -13,6 +13,8 @@ import { createStyles } from '../../src/screens/settings/reset-cycle.styles';
 
 type Step = 'form' | 'expenses';
 
+const parseAmount = (text: string) => Number(text.replace(/[^0-9.]/g, '')) || 0;
+
 export default function ResetCycleScreen() {
   const colors = useThemeColors();
   const styles = createStyles(colors);
@@ -52,10 +54,10 @@ export default function ResetCycleScreen() {
     resetCurrentCycle(getDb(), {
       cycleStartDate: cycleStart,
       incomeMode,
-      monthlySalary: Number(salary),
-      freelanceIncome: Number(freelance),
-      expectedSavings: Number(expectedSavings),
-      savingsTarget: Number(savingsTarget),
+      monthlySalary: parseAmount(salary),
+      freelanceIncome: parseAmount(freelance),
+      expectedSavings: parseAmount(expectedSavings),
+      savingsTarget: parseAmount(savingsTarget),
       wipeExpenses: false,
     });
     loadCurrentCycleExpenses(cycleStart);
@@ -78,8 +80,8 @@ export default function ResetCycleScreen() {
       ? `Savings Target: ${fmtPeso(oldSavingsTarget)}`
       : `Salary: ${fmtPeso(oldSalary)}${incomeMode === 'mixed' ? `\nFreelance: ${fmtPeso(oldFreelance)}` : ''}\nExpected Savings: ${fmtPeso(oldExpectedSavings)}`;
     const newSummary = isTarget
-      ? `Savings Target: ${fmtPeso(Number(savingsTarget))}`
-      : `Salary: ${fmtPeso(Number(salary))}${incomeMode === 'mixed' ? `\nFreelance: ${fmtPeso(Number(freelance))}` : ''}\nExpected Savings: ${fmtPeso(Number(expectedSavings))}`;
+      ? `Savings Target: ${fmtPeso(parseAmount(savingsTarget))}`
+      : `Salary: ${fmtPeso(parseAmount(salary))}${incomeMode === 'mixed' ? `\nFreelance: ${fmtPeso(parseAmount(freelance))}` : ''}\nExpected Savings: ${fmtPeso(parseAmount(expectedSavings))}`;
 
     Alert.alert(
       'Apply Reset?',
