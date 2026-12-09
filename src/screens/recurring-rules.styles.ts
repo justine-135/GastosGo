@@ -1,7 +1,8 @@
 import { StyleSheet } from "react-native";
-import { colors, shadows, spacing } from "../theme";
+import { ThemeColors } from "../theme/colors";
+import { shadows } from "../theme";
 
-export const styles = StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,
@@ -107,5 +108,10 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.gray,
     marginTop: 4,
+  },
+  headerActionText: {
+    color: colors.brand,
+    fontSize: 17,
+    fontWeight: '600',
   },
 });

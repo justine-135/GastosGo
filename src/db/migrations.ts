@@ -121,6 +121,9 @@ export function runMigrations(db: DbDriver): void {
   try {
     db.execute(`ALTER TABLE recurring_rules ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'Cash'`);
   } catch { /* already exists */ }
+  try {
+    db.execute(`ALTER TABLE recurring_rules ADD COLUMN last_actioned_date TEXT`);
+  } catch { /* already exists */ }
   const cycleSnapshotIndexes = db.query<{ unique: number }>(`PRAGMA index_list(cycle_snapshots)`);
   if (cycleSnapshotIndexes.some(idx => idx.unique === 1)) {
     db.execute(`CREATE TABLE cycle_snapshots_new (

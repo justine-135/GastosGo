@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { ThemeColors } from '../../theme/colors';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 
-export const styles = StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,

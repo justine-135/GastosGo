@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { ThemeColors } from '../theme/colors';
 import { shadows } from '../theme/shadows';
 
-export const styles = StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   handle: {
     width: 36,
     height: 4,
@@ -48,7 +48,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   inputWrapFocused: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     borderWidth: 2,
     borderColor: colors.brand,
   },
@@ -98,7 +98,7 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
   },
   segmentActive: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     ...shadows.sm,
   },
   segmentText: {

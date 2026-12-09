@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colors, shadows, spacing } from '../theme';
+import { ThemeColors } from '../theme/colors';
+import { shadows, spacing } from '../theme';
 
-export const styles = StyleSheet.create({
+export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     height: spacing.tabBarHeight,
     flexDirection: 'row',
