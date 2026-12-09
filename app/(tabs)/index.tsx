@@ -37,7 +37,6 @@ import { createStyles } from '../../src/screens/tabs/index.styles';
 
 interface HomeData {
   gap: GapResult;
-  income: number;
   totalExpenses: number;
   spendable: number | null;
   cap: number;
@@ -46,12 +45,6 @@ interface HomeData {
   categoriesById: Record<string, CategoryRow>;
   settings: AppSettings;
   upcomingRules: RecurringRuleRow[];
-}
-
-function deriveIncome(settings: AppSettings): number {
-  if (settings.incomeMode === 'salary') return settings.monthlySalary;
-  if (settings.incomeMode === 'mixed') return settings.monthlySalary + settings.freelanceIncome;
-  return settings.savingsTarget;
 }
 
 function ProgressBar({ pct, color, trackStyle, fillStyle }: { pct: number; color: string; trackStyle: ViewStyle; fillStyle: ViewStyle }) {
@@ -98,7 +91,7 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
 }) {
   const colors = useThemeColors();
   const styles = createStyles(colors);
-  const { gap, income, totalExpenses, spendable, cap, categories, expenses, categoriesById, upcomingRules } = homeData;
+  const { gap, totalExpenses, spendable, cap, categories, expenses, categoriesById, upcomingRules } = homeData;
   const isOnTrack = gap.onTrack;
   const heroColor = isOnTrack ? colors.green : colors.red;
   const ringColor = isOnTrack ? colors.green : colors.red;
@@ -152,10 +145,6 @@ function AndroidHomeScreen({ homeData, today, onDelete, onMarkAsPaid, onSkip }: 
         </Text>
 
         <View style={styles.detailRows}>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Income</Text>
-            <Text style={styles.detailValue}>{fmtPeso(income)}</Text>
-          </View>
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Spent</Text>
             <Text style={styles.detailValue}>{fmtPeso(totalExpenses)}</Text>
@@ -315,7 +304,7 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pendingExpense = homeData.expenses.find(e => e.id === pendingDeleteId) ?? null;
 
-  const { gap, income, totalExpenses, spendable, cap, categories, expenses, categoriesById, upcomingRules } = homeData;
+  const { gap, totalExpenses, spendable, cap, categories, expenses, categoriesById, upcomingRules } = homeData;
   const isOnTrack = gap.onTrack;
   const statusColor = isOnTrack ? colors.green : colors.red;
 
@@ -375,12 +364,6 @@ function IOSHomeScreen({ homeData, today, onDeleteConfirmed, onMarkAsPaid, onSki
                     : 'Your spending exceeds your savings target.'}
                 </SwiftText>
               </VStack>
-              <HStack>
-                <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>Income</SwiftText>
-                <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>
-                  {fmtPeso(income)}
-                </SwiftText>
-              </HStack>
               <HStack>
                 <SwiftText modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' }), font({ size: 13 })]}>Spent</SwiftText>
                 <SwiftText modifiers={[foregroundStyle(PlatformColor('label')), font({ size: 14, weight: 'semibold' })]}>
@@ -602,7 +585,6 @@ export default function HomeScreen() {
     const upcomingRules = listUpcomingRules(db, today);
     setHomeData({
       gap,
-      income: deriveIncome(settings),
       totalExpenses,
       spendable,
       cap: capTotal,

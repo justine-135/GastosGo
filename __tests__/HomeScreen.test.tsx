@@ -168,4 +168,10 @@ describe('HomeScreen (iOS)', () => {
     const seeAllButtons = queryAllByText('See All');
     expect(seeAllButtons).toHaveLength(1);
   });
+
+  it('Savings Gap section has no Income row', async () => {
+    const { queryByText } = await render(<HomeScreen />);
+    expect(queryByText('Income')).toBeNull();
+    expect(queryByText('Spent')).not.toBeNull();
+  });
 });
