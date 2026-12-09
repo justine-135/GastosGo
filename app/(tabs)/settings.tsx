@@ -76,6 +76,7 @@ function SettingsIOS({
   const {
     Host,
     Form,
+    NavigationStack,
     Section,
     Label,
     LabeledContent,
@@ -88,6 +89,7 @@ function SettingsIOS({
 
   return (
     <Host useViewportSizeMeasurement seedColor={colors.brand} style={{ flex: 1 }} modifiers={[preferredColorScheme(resolvedScheme)]}>
+      <NavigationStack>
       <Form modifiers={[navigationTitle('Settings')]}>
         <Section title="Income & Budget">
           <LabeledContent label={
@@ -155,6 +157,7 @@ function SettingsIOS({
           </SwiftText>
         </Section>
       </Form>
+      </NavigationStack>
     </Host>
   );
 }

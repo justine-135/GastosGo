@@ -44,6 +44,8 @@ jest.mock('@expo/ui/swift-ui', () => ({
   ),
   ToolbarItem: ({ children }: { children: React.ReactNode }) => children,
   VStack: ({ children }: { children: React.ReactNode }) => children,
+  HStack: ({ children }: { children: React.ReactNode }) => children,
+  Spacer: () => null,
   Text: ({ children }: { children: React.ReactNode }) => {
     const { Text: RNText } = require('react-native');
     return <RNText>{children}</RNText>;
@@ -57,6 +59,9 @@ jest.mock('@expo/ui/swift-ui/modifiers', () => ({
   frame: () => ({}),
   tint: () => ({}),
   preferredColorScheme: () => ({}),
+  background: () => ({}),
+  clipShape: () => ({}),
+  monospacedDigit: () => ({}),
 }));
 
 jest.mock('../src/db', () => ({
