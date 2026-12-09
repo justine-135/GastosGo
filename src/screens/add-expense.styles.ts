@@ -20,9 +20,24 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '600',
     color: colors.navy,
+    textAlign: 'center',
+  },
+  headerAction: {
+    minWidth: 64,
+  },
+  headerActionText: {
+    fontSize: 17,
+    color: colors.brand,
+  },
+  headerSaveText: {
+    fontWeight: '600',
+    textAlign: 'right',
+  },
+  headerSaveDisabled: {
+    opacity: 0.38,
   },
   sheetContent: {
     paddingHorizontal: 20,
@@ -114,23 +129,6 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: 16,
     color: colors.navy,
     padding: 0,
-  },
-  saveButton: {
-    marginTop: 24,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  saveButtonDisabled: {
-    opacity: 0.38,
-  },
-  saveGradient: {
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  saveText: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#fff',
   },
   slideViewport: {
     flex: 1,

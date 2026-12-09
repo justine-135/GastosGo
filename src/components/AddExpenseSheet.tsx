@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { getDb } from '../db';
 import { insertExpense } from '../db/expenses';
 import { listCategories } from '../db/categories';
@@ -33,11 +34,12 @@ function AddExpenseSheetiOS() {
     NavigationStack,
     NavigationLink,
     NavigationDestination,
+    Toolbar,
+    ToolbarItem,
     useNativeState,
   } = require('@expo/ui/swift-ui');
   const {
     buttonStyle,
-    tint,
     disabled,
     pickerStyle,
     tag,
@@ -57,12 +59,14 @@ function AddExpenseSheetiOS() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [categoryName, setCategoryName] = useState<string | null>(null);
   const [navPath, setNavPath] = useState<string[]>([]);
+  const isSaving = useRef(false);
 
   const amount = Number(amountState.value);
   const canSave = amount > 0 && categoryId !== null;
 
   function save() {
-    if (!canSave) return;
+    if (!canSave || isSaving.current) return;
+    isSaving.current = true;
     insertExpense(getDb(), {
       amount,
       categoryId,
@@ -70,6 +74,7 @@ function AddExpenseSheetiOS() {
       date: date.toISOString().slice(0, 10),
       notes: notesState.value.trim() || undefined,
     });
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     notifyExpenseSaved();
     router.back();
   }
@@ -77,7 +82,8 @@ function AddExpenseSheetiOS() {
   return (
     <Host style={{ flex: 1 }} seedColor={colors.brand}>
       <NavigationStack path={navPath} onPathChange={setNavPath}>
-        <Form modifiers={[navigationTitle('Add Expense'), navigationBarTitleDisplayMode('inline')]}>
+        <Toolbar modifiers={[navigationTitle('Add Expense'), navigationBarTitleDisplayMode('inline')]}>
+        <Form>
           <Section>
             <TextField
               text={amountState}
@@ -118,18 +124,16 @@ function AddExpenseSheetiOS() {
             />
           </Section>
 
-          <Section>
-            <Button
-              label="Save"
-              onPress={save}
-              modifiers={[
-                buttonStyle('borderedProminent'),
-                tint(colors.brand),
-                disabled(!canSave),
-              ]}
-            />
-          </Section>
         </Form>
+        <Toolbar.Content>
+          <ToolbarItem placement="cancellationAction">
+            <Button label="Cancel" role="cancel" onPress={() => router.back()} />
+          </ToolbarItem>
+          <ToolbarItem placement="confirmationAction">
+            <Button label="Save" onPress={save} modifiers={[disabled(!canSave)]} />
+          </ToolbarItem>
+        </Toolbar.Content>
+        </Toolbar>
 
         <NavigationDestination value="category-picker">
           <Form modifiers={[navigationTitle('Category')]}>
@@ -159,14 +163,12 @@ function AddExpenseSheetAndroid() {
   const { Animated, Dimensions, Keyboard, TextInput } = require('react-native');
   const { useRef } = require('react');
   const DateTimePicker = require('@react-native-community/datetimepicker').default;
-  const { LinearGradient } = require('expo-linear-gradient');
-  const Haptics = require('expo-haptics');
   const { createStyles } = require('../screens/add-expense.styles');
 
   const colors = useThemeColors();
   const styles = createStyles(colors);
   const router = useRouter();
-  const saveScale = useRef(new Animated.Value(1)).current;
+  const isSaving = useRef(false);
 
   const [amountText, setAmountText] = useState('');
   const [amountFocused, setAmountFocused] = useState(false);
@@ -204,7 +206,8 @@ function AddExpenseSheetAndroid() {
   }
 
   function save() {
-    if (!canSave) return;
+    if (!canSave || isSaving.current) return;
+    isSaving.current = true;
     insertExpense(getDb(), {
       amount,
       categoryId,
@@ -212,6 +215,7 @@ function AddExpenseSheetAndroid() {
       date,
       notes: notes.trim() || undefined,
     });
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     notifyExpenseSaved();
     router.back();
   }
@@ -221,7 +225,20 @@ function AddExpenseSheetAndroid() {
       <Animated.View style={[styles.slideTrack, { transform: [{ translateX: slideX }] }]}>
         <View style={[styles.slidePage, { width: SCREEN_WIDTH }]}>
           <View style={styles.header}>
+            <Pressable onPress={() => router.back()} hitSlop={8} accessibilityRole="button" style={styles.headerAction}>
+              <Text style={styles.headerActionText}>Cancel</Text>
+            </Pressable>
             <Text style={styles.title}>Add Expense</Text>
+            <Pressable
+              onPress={save}
+              disabled={!canSave}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canSave }}
+              style={styles.headerAction}
+            >
+              <Text style={[styles.headerActionText, styles.headerSaveText, !canSave && styles.headerSaveDisabled]}>Save</Text>
+            </Pressable>
           </View>
           <Pressable style={styles.sheetContent} onPress={Keyboard.dismiss}>
             <View style={styles.fieldGroup}>
@@ -290,24 +307,6 @@ function AddExpenseSheetAndroid() {
                 />
               </View>
             </View>
-            <Animated.View style={{ transform: [{ scale: saveScale }] }}>
-              <Pressable
-                style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
-                disabled={!canSave}
-                onPress={save}
-                onPressIn={() => Animated.timing(saveScale, { toValue: 0.97, duration: 120, useNativeDriver: true }).start()}
-                onPressOut={() => Animated.timing(saveScale, { toValue: 1, duration: 120, useNativeDriver: true }).start()}
-              >
-                <LinearGradient
-                  colors={['#7389F9', '#4F6EF7']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.saveGradient}
-                >
-                  <Text style={styles.saveText}>Save</Text>
-                </LinearGradient>
-              </Pressable>
-            </Animated.View>
           </Pressable>
         </View>
         <View style={[styles.slidePage, { width: SCREEN_WIDTH }]}>

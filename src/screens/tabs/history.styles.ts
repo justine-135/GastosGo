@@ -1,12 +1,8 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/colors';
 import { spacing } from '../../theme';
 
 export const createStyles = (colors: ThemeColors) => {
-  const shadowSm = Platform.OS === 'ios'
-    ? { shadowColor: '#000', shadowOpacity: 0.07, shadowRadius: 10, shadowOffset: { width: 0, height: 2 } }
-    : { elevation: 2 };
-
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -32,45 +28,6 @@ export const createStyles = (colors: ThemeColors) => {
       color: colors.gray,
       marginTop: 2,
     },
-    sectionHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingTop: 20,
-      paddingBottom: 8,
-      paddingHorizontal: 20,
-      backgroundColor: colors.bg,
-    },
-    sectionHeaderText: {
-      fontSize: 13,
-      fontWeight: '600',
-      fontFamily: 'Inter_600SemiBold',
-      color: colors.gray,
-      letterSpacing: 0.52,
-    },
-    dayTotalPill: {
-      backgroundColor: colors.grayLight,
-      borderRadius: 100,
-      paddingVertical: 4,
-      paddingHorizontal: 10,
-    },
-    dayTotalText: {
-      fontSize: 13,
-      fontWeight: '600',
-      fontFamily: 'Inter_600SemiBold',
-      color: colors.navy,
-      fontVariant: ['tabular-nums'],
-    },
-    cardWrapper: {
-      backgroundColor: colors.card,
-      marginHorizontal: 20,
-      marginBottom: 0,
-      ...shadowSm,
-    },
-    cardWrapperFirst: {
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
-    },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -78,48 +35,40 @@ export const createStyles = (colors: ThemeColors) => {
       paddingVertical: 12,
       gap: 14,
     },
-    rowFirst: {
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
-    },
-    rowLast: {
-      borderBottomLeftRadius: 16,
-      borderBottomRightRadius: 16,
-      marginBottom: 8,
-    },
     rowPressed: {
       backgroundColor: colors.grayLight,
+      transform: [{ scale: 0.98 }],
     },
-    categoryIcon: {
-      width: 40,
-      height: 40,
-      borderRadius: 12,
+    categoryTile: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
     },
     categoryEmoji: {
-      fontSize: 18,
+      fontSize: 20,
     },
     rowMain: {
       flex: 1,
+      gap: 2,
     },
     merchant: {
-      fontSize: 15,
-      fontWeight: '500',
+      fontSize: 16,
       fontFamily: 'Inter_500Medium',
       color: colors.navy,
+      letterSpacing: -0.2,
     },
     meta: {
       fontSize: 12,
       fontFamily: 'Inter_400Regular',
       color: colors.gray,
-      marginTop: 2,
     },
     amount: {
-      fontSize: 15,
-      fontWeight: '600',
-      fontFamily: 'Inter_600SemiBold',
+      fontSize: 16,
+      fontFamily: 'Inter_700Bold',
       color: colors.navy,
+      letterSpacing: -0.4,
       fontVariant: ['tabular-nums'],
     },
     emptyContainer: {
